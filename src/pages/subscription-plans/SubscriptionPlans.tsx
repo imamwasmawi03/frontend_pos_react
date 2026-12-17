@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import DashboardLayout from "../layout/layout";
+import PlatformQrisPanel from "./PlatformQrisPanel";
 import {
   useCreateAdminPlanMutation,
   useDeleteAdminPlanMutation,
@@ -302,6 +303,9 @@ export default function SubscriptionPlans() {
           Tambah Paket
         </button>
       </div>
+
+      {/* QRIS pembayaran langganan (khusus SUPER_ADMIN) */}
+      <PlatformQrisPanel />
 
       {notice && (
         <div

@@ -26,6 +26,8 @@ export interface RegisteredStoreItem {
 }
 
 export interface SubscriberItem {
+  /** ID tagihan langganan terbaru (dipakai tombol konfirmasi). */
+  subscription_id: number;
   owner_id: number;
   owner_name: string;
   owner_email: string;
@@ -87,6 +89,22 @@ export interface SubscribersResponse {
   message: string;
   data: SubscriberItem[];
   pagination: SuperAdminPagination;
+}
+
+/** Hasil konfirmasi pembayaran langganan oleh SUPER_ADMIN. */
+export interface ConfirmSubscriptionData {
+  plan_id: string;
+  plan_name: string;
+  billing_cycle: string;
+  period_end: string;
+  days_left: number;
+  period_days: number;
+}
+
+export interface ConfirmSubscriptionResponse {
+  status: string;
+  message: string;
+  data: ConfirmSubscriptionData | null;
 }
 
 // ==================== TRANSACTION OVERVIEW ====================

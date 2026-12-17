@@ -34,6 +34,8 @@ export interface ActiveSubscription {
 }
 
 export interface InvoiceItem {
+  /** ID tagihan langganan (dipakai untuk konfirmasi admin). */
+  id: number;
   invoice_number: string;
   /** YYYY-MM-DD */
   date: string;
@@ -42,6 +44,7 @@ export interface InvoiceItem {
   base_amount: number;
   tax_amount: number;
   total_amount: number;
+  /** PAID, PENDING, atau CANCELLED */
   payment_status: string;
 }
 
@@ -65,7 +68,8 @@ export interface SubscribeDto {
 }
 
 export interface SubscribeResult {
-  current: ActiveSubscription;
+  /** Null bila tagihan baru masih PENDING (belum dikonfirmasi admin). */
+  current: ActiveSubscription | null;
   invoice: InvoiceItem;
   overview: SubscriptionOverview;
 }

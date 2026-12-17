@@ -3,7 +3,6 @@ import {
   ShoppingCart,
   ReceiptText,
   CalendarCheck,
-  ClipboardList,
   Tags,
   Package,
   Truck,
@@ -87,11 +86,10 @@ export const MENU_SECTIONS: MenuSection[] = [
     items: [
       { label: "Pelanggan", icon: Users, to: "/customer", page: "customer" },
       { label: "Hutang", icon: HandCoins, to: "/debt", page: "debt" },
-      { label: "Keanggotaan", icon: Crown, to: "/membership", page: "membership" },
+      { label: "Program Loyalitas", icon: Crown, to: "/membership", page: "membership" },
       { label: "Point", icon: Coins, to: "/point", page: "point" },
       { label: "Karyawan", icon: UserCog, to: "/employee", page: "employee" },
       { label: "Presensi", icon: CalendarCheck, to: "/attendance", page: "attendance" },
-      { label: "Tugas", icon: ClipboardList, to: "/tasks", page: "tasks" },
     ],
   },
   {

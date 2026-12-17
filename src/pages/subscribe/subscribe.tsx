@@ -5,12 +5,12 @@ import {
   Rocket,
   Building2,
   CalendarDays,
-  CreditCard,
+  Clock,
   QrCode,
-  Landmark,
   Receipt,
   AlertCircle,
   CheckCircle2,
+  Loader2,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -32,19 +32,6 @@ const planIcons: Record<string, LucideIcon> = {
 };
 const iconFor = (p: PlanItem): LucideIcon => planIcons[p.id] ?? Building2;
 
-// Ikon per kode metode pembayaran (fallback: CreditCard).
-const payMethodIcons: Record<string, LucideIcon> = {
-  CASH: Receipt,
-  QRIS: QrCode,
-  TRANSFER: Landmark,
-  CARD: CreditCard,
-  CREDIT: CreditCard,
-  DEBIT: CreditCard,
-  EWALLET: CreditCard,
-  E_WALLET: CreditCard,
-  WALLET: CreditCard,
-};
-
 const rupiah = (n: number) =>
   new Intl.NumberFormat("id-ID", {
     style: "currency",
@@ -53,10 +40,16 @@ const rupiah = (n: number) =>
   }).format(n);
 
 // Status tagihan -> label & warna.
-const invoiceStatus = (status: string) =>
-  status === "PAID"
-    ? { label: "Lunas", cls: "bg-emerald-50 text-emerald-600", dot: "bg-emerald-500" }
-    : { label: "Menunggu", cls: "bg-amber-50 text-amber-600", dot: "bg-amber-500" };
+const invoiceStatus = (status: string) => {
+  const value = status.toUpperCase();
+  if (value === "PAID") {
+    return { label: "Lunas", cls: "bg-emerald-50 text-emerald-600", dot: "bg-emerald-500" };
+  }
+  if (value === "CANCELLED") {
+    return { label: "Dibatalkan", cls: "bg-gray-100 text-gray-500", dot: "bg-gray-400" };
+  }
+  return { label: "Menunggu", cls: "bg-amber-50 text-amber-600", dot: "bg-amber-500" };
+};
 
 export default function Subscribe() {
   const {
@@ -69,21 +62,25 @@ export default function Subscribe() {
     invoices,
     cycle,
     selected,
-    payMethods,
-    activePayMethod,
+    step,
+    pending,
+    qris,
     notice,
     error,
+    statusMessage,
     selBase,
     selTax,
+    selTotal,
     isLoading,
-    isPayMethodsLoading,
+    isQrisLoading,
+    qrisError,
     isSubmitting,
     isError,
     setCycle,
-    setPayMethodId,
     openConfirm,
     closeConfirm,
-    confirm,
+    pay,
+    checkStatus,
     buttonLabel,
   } = useSubscribe();
 
@@ -350,16 +347,24 @@ export default function Subscribe() {
             <div className="flex items-start justify-between px-6 pb-4 pt-6">
               <div className="flex items-center gap-4">
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-200">
-                  {(() => {
-                    const Icon = iconFor(selected);
-                    return <Icon className="h-6 w-6" />;
-                  })()}
+                  {step === "qris" ? (
+                    <QrCode className="h-6 w-6" />
+                  ) : (
+                    (() => {
+                      const Icon = iconFor(selected);
+                      return <Icon className="h-6 w-6" />;
+                    })()
+                  )}
                 </div>
                 <div>
                   <h3 className="text-xl font-semibold leading-tight text-gray-800">
-                    Konfirmasi Langganan
+                    {step === "qris" ? "Pembayaran QRIS" : "Konfirmasi Langganan"}
                   </h3>
-                  <p className="text-sm text-gray-500">Periksa ringkasan sebelum membayar</p>
+                  <p className="text-sm text-gray-500">
+                    {step === "qris"
+                      ? "Status: menunggu verifikasi admin"
+                      : "Periksa ringkasan sebelum membayar"}
+                  </p>
                 </div>
               </div>
               <button
@@ -372,102 +377,191 @@ export default function Subscribe() {
               </button>
             </div>
 
-            <div className="space-y-5 px-6 pb-2">
-              {/* Ringkasan */}
-              <div className="space-y-3 rounded-2xl bg-gray-50 p-4 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-gray-500">Paket</span>
-                  <span className="font-semibold text-gray-800">{selected.name}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-500">Periode</span>
-                  <span className="font-semibold text-gray-800">
-                    {cycle === "tahunan" ? "1 tahun" : "1 bulan"}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-500">Harga</span>
-                  <span className="font-semibold text-gray-800">{rupiah(selBase)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-500">PPN 11%</span>
-                  <span className="font-semibold text-gray-800">{rupiah(selTax)}</span>
-                </div>
-                <div className="flex justify-between border-t border-gray-200 pt-3 text-base">
-                  <span className="font-semibold text-gray-800">Total</span>
-                  <span className="font-bold text-blue-600">{rupiah(selBase + selTax)}</span>
-                </div>
-              </div>
+            {step === "confirm" ? (
+              <>
+                <div className="space-y-5 px-6 pb-2">
+                  {/* Ringkasan */}
+                  <div className="space-y-3 rounded-2xl bg-gray-50 p-4 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-gray-500">Paket</span>
+                      <span className="font-semibold text-gray-800">{selected.name}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-500">Periode</span>
+                      <span className="font-semibold text-gray-800">
+                        {cycle === "tahunan" ? "1 tahun" : "1 bulan"}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-500">Harga</span>
+                      <span className="font-semibold text-gray-800">{rupiah(selBase)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-500">PPN 11%</span>
+                      <span className="font-semibold text-gray-800">{rupiah(selTax)}</span>
+                    </div>
+                    <div className="flex justify-between border-t border-gray-200 pt-3 text-base">
+                      <span className="font-semibold text-gray-800">Total</span>
+                      <span className="font-bold text-blue-600">{rupiah(selTotal)}</span>
+                    </div>
+                  </div>
 
-              {/* Metode pembayaran */}
-              <div>
-                <p className="mb-1 text-sm font-medium text-gray-700">Metode Pembayaran</p>
-                <div className="grid grid-cols-3 gap-1 rounded-xl bg-gray-100 p-1">
-                  {isPayMethodsLoading && payMethods.length === 0 && (
-                    <p className="col-span-3 px-2 py-2 text-center text-xs text-gray-400">
-                      Memuat metode pembayaran...
+                  {/* Metode pembayaran: QRIS saja */}
+                  <div className="flex items-center gap-3 rounded-2xl border border-gray-200 p-4">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                      <QrCode className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-gray-800">QRIS</p>
+                      <p className="text-xs text-gray-500">
+                        {qris
+                          ? "Pop-up QRIS muncul setelah Anda menekan tombol Bayar."
+                          : qrisError ||
+                            "QRIS dinamis belum tersedia. Hubungi admin untuk mengunggah QRIS."}
+                      </p>
+                    </div>
+                  </div>
+
+                  {error && (
+                    <p className="flex items-start gap-2 rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-600">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                      {error}
                     </p>
                   )}
-                  {!isPayMethodsLoading && payMethods.length === 0 && (
-                    <p className="col-span-3 px-2 py-2 text-center text-xs text-gray-400">
-                      Belum ada metode pembayaran aktif.
+
+                  <p className="text-xs text-gray-400">
+                    Tagihan akan berstatus <span className="font-semibold">PENDING</span> hingga
+                    pembayaran diverifikasi admin. Paket aktif setelah dikonfirmasi.
+                  </p>
+                </div>
+
+                {/* Footer konfirmasi */}
+                <div className="flex items-center gap-3 p-6">
+                  <button
+                    type="button"
+                    onClick={closeConfirm}
+                    disabled={isSubmitting}
+                    className="h-12 flex-1 rounded-xl border border-gray-300 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="button"
+                    onClick={pay}
+                    disabled={isSubmitting || isQrisLoading || !qris}
+                    className="flex h-12 flex-[1.6] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-sm font-semibold text-white shadow-lg shadow-blue-200 transition hover:from-blue-700 hover:to-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-300 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <CheckCircle2 className="h-5 w-5" />
+                    {isSubmitting ? "Memproses..." : `Bayar ${rupiah(selTotal)}`}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="space-y-5 px-6 pb-2">
+                  {/* Status pending */}
+                  <div className="flex items-start gap-3 rounded-2xl bg-amber-50 px-4 py-3">
+                    <Clock className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
+                    <div>
+                      <p className="text-sm font-semibold text-amber-700">
+                        Menunggu verifikasi admin
+                      </p>
+                      <p className="text-xs text-amber-600">
+                        Pembayaran QRIS belum ditandai lunas. Paket aktif setelah admin
+                        mengonfirmasi.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-gray-200 p-4">
+                    {isQrisLoading ? (
+                      <div className="flex items-center justify-center gap-2 py-10 text-sm text-gray-500">
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                        Menyiapkan QRIS...
+                      </div>
+                    ) : qris ? (
+                      <div className="flex flex-col items-center gap-2">
+                        <img
+                          src={`data:image/png;base64,${qris.image_base64}`}
+                          alt="QRIS pembayaran langganan"
+                          className="h-56 w-56 rounded-xl border border-gray-100 bg-white object-contain p-2"
+                        />
+                        <p className="text-sm font-semibold text-gray-800">
+                          {qris.merchant_name || "QRIS"}
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          Nominal{" "}
+                          <span className="font-semibold text-gray-700">
+                            {rupiah(selTotal)}
+                          </span>
+                        </p>
+                        <p className="text-center text-xs text-gray-400">
+                          Pindai QR dengan aplikasi bank atau e-wallet, lalu bayar sesuai nominal.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center gap-2 py-8 text-center">
+                        <QrCode className="h-10 w-10 text-gray-300" />
+                        <p className="text-sm font-medium text-gray-600">
+                          QRIS dinamis belum tersedia
+                        </p>
+                        <p className="text-xs text-gray-400">
+                          {qrisError ||
+                            "Hubungi admin untuk mengunggah QRIS pembayaran langganan."}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-1 rounded-2xl bg-gray-50 px-4 py-3 text-xs text-gray-500">
+                    <p>
+                      No. tagihan:{" "}
+                      <span className="font-mono font-semibold text-gray-700">
+                        {pending?.invoice.invoice_number ?? "-"}
+                      </span>
+                    </p>
+                    <p>
+                      Status pembayaran:{" "}
+                      <span className="font-semibold text-amber-600">
+                        {pending?.invoice.payment_status ?? "PENDING"}
+                      </span>
+                    </p>
+                  </div>
+
+                  {statusMessage && (
+                    <p className="rounded-xl bg-blue-50 px-3 py-2 text-xs font-medium text-blue-700">
+                      {statusMessage}
                     </p>
                   )}
-                  {payMethods.map((method) => {
-                    const Icon = payMethodIcons[method.code.toUpperCase()] ?? CreditCard;
-                    const isActive = activePayMethod?.code === method.code;
-                    return (
-                      <button
-                        key={method.id}
-                        type="button"
-                        onClick={() => setPayMethodId(method.code)}
-                        className={
-                          isActive
-                            ? "flex flex-col items-center gap-1 rounded-lg bg-white px-1 py-2 text-xs font-semibold text-blue-600 shadow-sm"
-                            : "flex flex-col items-center gap-1 rounded-lg px-1 py-2 text-xs font-medium text-gray-500 transition hover:text-gray-800"
-                        }
-                      >
-                        <Icon className="h-4 w-4" />
-                        <span className="line-clamp-1">{method.name || method.code}</span>
-                      </button>
-                    );
-                  })}
+
+                  {error && (
+                    <p className="flex items-start gap-2 rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-600">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                      {error}
+                    </p>
+                  )}
                 </div>
-              </div>
 
-              {error && (
-                <p className="flex items-start gap-2 rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-600">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                  {error}
-                </p>
-              )}
-
-              <p className="text-xs text-gray-400">
-                Paket baru langsung aktif setelah pembayaran dikonfirmasi dan masa aktif dihitung
-                ulang dari hari ini.
-              </p>
-            </div>
-
-            {/* Footer */}
-            <div className="flex items-center gap-3 p-6">
-              <button
-                type="button"
-                onClick={closeConfirm}
-                disabled={isSubmitting}
-                className="h-12 flex-1 rounded-xl border border-gray-300 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={confirm}
-                disabled={isSubmitting}
-                className="flex h-12 flex-[1.6] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-sm font-semibold text-white shadow-lg shadow-blue-200 transition hover:from-blue-700 hover:to-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-300 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <CheckCircle2 className="h-5 w-5" />
-                {isSubmitting ? "Memproses..." : `Bayar ${rupiah(selBase + selTax)}`}
-              </button>
-            </div>
+                {/* Footer QRIS */}
+                <div className="flex items-center gap-3 p-6">
+                  <button
+                    type="button"
+                    onClick={closeConfirm}
+                    className="h-12 flex-1 rounded-xl border border-gray-300 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+                  >
+                    Tutup
+                  </button>
+                  <button
+                    type="button"
+                    onClick={checkStatus}
+                    className="flex h-12 flex-[1.6] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-sm font-semibold text-white shadow-lg shadow-blue-200 transition hover:from-blue-700 hover:to-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-300"
+                  >
+                    <CheckCircle2 className="h-5 w-5" />
+                    Cek Status Pembayaran
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}

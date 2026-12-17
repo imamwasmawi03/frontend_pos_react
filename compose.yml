@@ -1,0 +1,25 @@
+name: trixora-pos-frontend
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-/api/web}
+        VITE_API_KEY: ${VITE_API_KEY}
+    image: trixora-pos-frontend:latest
+    container_name: trixora_frontend
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    ports:
+      - "8080:80"
+    networks:
+      - default
+      - backend_net
+
+networks:
+  backend_net:
+    name: ${BACKEND_NETWORK:-trixora-pos_default}
+    external: true

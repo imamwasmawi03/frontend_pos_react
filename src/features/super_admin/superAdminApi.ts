@@ -1,5 +1,6 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
 import type {
+  ConfirmSubscriptionResponse,
   RegisteredStoreParams,
   RegisteredStoresResponse,
   RegistrantParams,
@@ -67,6 +68,19 @@ export const superAdminApi = createApi({
       providesTags: [{ type: "SuperAdmin", id: "SUBSCRIBERS" }],
     }),
 
+    // PATCH /super-admin/subscriptions/{id}/confirm
+    // Tandai tagihan langganan lunas & aktifkan paketnya.
+    confirmSubscription: builder.mutation<ConfirmSubscriptionResponse, number>({
+      query: (id) => ({
+        url: `super-admin/subscriptions/${id}/confirm`,
+        method: "PATCH",
+      }),
+      invalidatesTags: [
+        { type: "SuperAdmin", id: "SUBSCRIBERS" },
+        { type: "SuperAdmin", id: "SUMMARY" },
+      ],
+    }),
+
     // GET /super-admin/transactions
     getTransactionOverview: builder.query<TransactionOverviewResponse, void>({
       query: () => ({ url: "super-admin/transactions" }),
@@ -122,6 +136,7 @@ export const {
   useGetRegistrantsQuery,
   useGetRegisteredStoresQuery,
   useGetSubscribersQuery,
+  useConfirmSubscriptionMutation,
   useGetTransactionOverviewQuery,
   useGetSystemMonitoringQuery,
   useGetDatabaseBackupsQuery,

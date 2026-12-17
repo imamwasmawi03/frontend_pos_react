@@ -10,13 +10,20 @@ import type {
   SubscribeResponse,
   UpdatePlanDto,
 } from "../../types/dto_subscription";
+import type {
+  PlatformQrisMessageResponse,
+  ResponsePlatformQris,
+  ResponseSubscribeQris,
+  SubscribeQrisQuery,
+  UpdatePlatformQrisDto,
+} from "../../types/dto_platform_qris";
 import { baseQueryWithReauth } from "../refresh/refreshTokenApi";
 
 // VITE_API_URL = http://localhost:3030/api/web
 export const subscriptionApi = createApi({
   reducerPath: "subscriptionApi",
   baseQuery: baseQueryWithReauth,
-  tagTypes: ["Subscription", "AdminSubscriptionPlan"],
+  tagTypes: ["Subscription", "AdminSubscriptionPlan", "PlatformQris"],
   keepUnusedDataFor: 60,
   refetchOnReconnect: true,
   endpoints: (builder) => ({
@@ -30,6 +37,16 @@ export const subscriptionApi = createApi({
     getSubscription: builder.query<OverviewResponse, void>({
       query: () => ({ url: "subscribe" }),
       providesTags: [{ type: "Subscription", id: "OVERVIEW" }],
+    }),
+
+    // GET /subscribe/qris?plan_id=...&billing_cycle=...
+    // QR dinamis dengan nominal = harga paket + PPN sesuai pilihan modal.
+    getSubscribeQris: builder.query<ResponseSubscribeQris, SubscribeQrisQuery>({
+      query: ({ plan_id, billing_cycle }) => ({
+        url: "subscribe/qris",
+        params: { plan_id, billing_cycle },
+      }),
+      providesTags: [{ type: "PlatformQris", id: "CURRENT" }],
     }),
 
     // POST /subscribe
@@ -102,15 +119,60 @@ export const subscriptionApi = createApi({
         { type: "Subscription", id: "PLANS" },
       ],
     }),
+
+    // ==================== QRIS LANGGANAN (SUPER_ADMIN) ====================
+
+    // GET /admin/subscription-qris
+    getPlatformQris: builder.query<ResponsePlatformQris, void>({
+      query: () => ({ url: "admin/subscription-qris" }),
+      providesTags: [{ type: "PlatformQris", id: "CURRENT" }],
+    }),
+
+    // POST /admin/subscription-qris (multipart: field `image`)
+    uploadPlatformQris: builder.mutation<ResponsePlatformQris, FormData>({
+      query: (body) => ({
+        url: "admin/subscription-qris",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: [{ type: "PlatformQris", id: "CURRENT" }],
+    }),
+
+    // PUT /admin/subscription-qris
+    updatePlatformQris: builder.mutation<
+      ResponsePlatformQris,
+      UpdatePlatformQrisDto
+    >({
+      query: (body) => ({
+        url: "admin/subscription-qris",
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: [{ type: "PlatformQris", id: "CURRENT" }],
+    }),
+
+    // DELETE /admin/subscription-qris
+    deletePlatformQris: builder.mutation<PlatformQrisMessageResponse, void>({
+      query: () => ({
+        url: "admin/subscription-qris",
+        method: "DELETE",
+      }),
+      invalidatesTags: [{ type: "PlatformQris", id: "CURRENT" }],
+    }),
   }),
 });
 
 export const {
   useGetPlansQuery,
   useGetSubscriptionQuery,
+  useGetSubscribeQrisQuery,
   useSubscribeMutation,
   useGetAdminPlansQuery,
   useCreateAdminPlanMutation,
   useUpdateAdminPlanMutation,
   useDeleteAdminPlanMutation,
+  useGetPlatformQrisQuery,
+  useUploadPlatformQrisMutation,
+  useUpdatePlatformQrisMutation,
+  useDeletePlatformQrisMutation,
 } = subscriptionApi;

@@ -40,7 +40,6 @@ import StoreExpense from "../pages/expense/expense";
 import Cash from "../pages/cash/cash";
 import SalesReturn from "../pages/return/return";
 import Attendance from "../pages/attendance/attendance";
-import DailyTasks from "../pages/task/task";
 import Complaints from "../pages/complaints/Complaints";
 import WhatsAppPage from "../pages/whatsapp/whatsapp";
 import WhatsAppMessagingPage from "../pages/whatsapp-messaging/whatsapp_messaging";
@@ -76,7 +75,6 @@ const pages: { path: string; element: ReactNode; page: NavPermission }[] = [
   { path: "cash", element: <Cash />, page: "cash" },
   { path: "return", element: <SalesReturn />, page: "return" },
   { path: "attendance", element: <Attendance />, page: "attendance" },
-  { path: "tasks", element: <DailyTasks />, page: "tasks" },
   { path: "complaints", element: <Complaints />, page: "complaints" },
   { path: "subscribe", element: <Subscribe />, page: "subscribe" },
   {
@@ -142,7 +140,7 @@ const groupedByPage: { guard: NavPermission; pages: NavPermission[] }[] = [
   // Beranda: SUPER_ADMIN punya beranda platform sendiri.
   { guard: "dashboard", pages: ["dashboard"] },
   { guard: "order", pages: ["order", "setting"] },
-  { guard: "attendance", pages: ["attendance", "tasks"] },
+  { guard: "attendance", pages: ["attendance"] },
   // Tiket pengaduan: OWNER, MANAGER, CASHIER, dan SUPER_ADMIN (menindaklanjuti).
   { guard: "complaints", pages: ["complaints"] },
   {

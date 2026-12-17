@@ -7,7 +7,6 @@ export function homePathFor(role: string | null | undefined): string {
     { page: "pos", path: "/pos" },
     { page: "order", path: "/order" },
     { page: "attendance", path: "/attendance" },
-    { page: "tasks", path: "/tasks" },
     { page: "setting", path: "/setting" },
     { page: "subscribe", path: "/subscribe" },
   ];
@@ -30,7 +29,6 @@ const PATH_TO_PAGE: Record<string, NavPermission> = {
   "/report": "report",
   "/expense": "expense",
   "/attendance": "attendance",
-  "/tasks": "tasks",
   "/complaints": "complaints",
   "/user": "user",
   "/setting": "setting",

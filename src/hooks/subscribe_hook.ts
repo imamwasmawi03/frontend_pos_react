@@ -1,18 +1,21 @@
 import { useMemo, useState } from "react";
 import {
   useGetPlansQuery,
+  useGetSubscribeQrisQuery,
   useGetSubscriptionQuery,
   useSubscribeMutation,
 } from "../features/subscribe/subscriptionApi";
-import { useGetPaymentMethodsQuery } from "../features/payment_method/paymentMethodApi";
-import {
-  isPaymentMethodActive,
-  type PaymentMethod,
-} from "../types/dto_payment_method";
-import { useStoreId } from "../context/StoreContext";
-import type { InvoiceItem, PlanItem, SubscribeDto } from "../types/dto_subscription";
+import type {
+  InvoiceItem,
+  PlanItem,
+  SubscribeDto,
+  SubscribeResult,
+} from "../types/dto_subscription";
 
 export type Cycle = "bulanan" | "tahunan";
+
+/** Langkah modal pembayaran: ringkasan dulu, QRIS muncul setelah "Bayar". */
+export type PayStep = "confirm" | "qris";
 
 export const TAX_RATE = 0.11;
 
@@ -55,37 +58,37 @@ export function daysLeftOf(end: string): number {
   return Math.max(0, Math.ceil(ms / 86_400_000));
 }
 
+/** Pesan error API (RTK Query) menjadi teks yang aman ditampilkan. */
+function apiErrorMessage(error: unknown, fallback: string): string {
+  return (error as { data?: { message?: string } })?.data?.message ?? fallback;
+}
+
 export function useSubscribe() {
   const plansQuery = useGetPlansQuery();
   const overviewQuery = useGetSubscriptionQuery();
-  const { storeId } = useStoreId();
-  const payMethodsQuery = useGetPaymentMethodsQuery(
-    {
-      store_id: storeId ?? 0,
-      only_active: true,
-      page_size: 100,
-      order_by: "id",
-    },
-    { skip: storeId === null },
-  );
   const [subscribe, subscribeState] = useSubscribeMutation();
 
   const [cycle, setCycle] = useState<Cycle>("bulanan");
   const [selected, setSelected] = useState<PlanItem | null>(null);
-  // Dikosongkan sampai daftar metode dari API siap; lalu dipilih metode pertama.
-  const [payMethodId, setPayMethodId] = useState("");
-
-  const payMethods: PaymentMethod[] = (payMethodsQuery.data?.data ?? []).filter(
-    isPaymentMethodActive,
-  );
-
-  // Metode terpilih; fallback ke metode aktif pertama.
-  const activePayMethod =
-    payMethods.find((m) => m.code === payMethodId) ?? payMethods[0] ?? null;
+  const [step, setStep] = useState<PayStep>("confirm");
+  // Tagihan PENDING yang baru dibuat (QRIS + status menunggu verifikasi).
+  const [pending, setPending] = useState<SubscribeResult | null>(null);
+  const [statusMessage, setStatusMessage] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
-  const plans = plansQuery.data?.data ?? [];
+  // QRIS dinamis hanya diminta saat modal terbuka; nominal mengikuti paket
+  // dan siklus yang sedang dipilih.
+  const qrisQuery = useGetSubscribeQrisQuery(
+    {
+      plan_id: selected?.id ?? "",
+      billing_cycle: cycle,
+    },
+    { skip: selected === null },
+  );
+  const qris = qrisQuery.data?.data ?? null;
+
+  const plans = useMemo(() => plansQuery.data?.data ?? [], [plansQuery.data]);
   const overview = overviewQuery.data?.data ?? null;
   const current = overview?.current ?? null;
   const invoices: InvoiceItem[] = overview?.invoices ?? [];
@@ -117,47 +120,79 @@ export function useSubscribe() {
   const openConfirm = (p: PlanItem) => {
     setNotice("");
     setError("");
+    setStatusMessage("");
+    setPending(null);
+    setStep("confirm");
     setSelected(p);
   };
 
-  const closeConfirm = () => setSelected(null);
+  const resetModal = () => {
+    setSelected(null);
+    setPending(null);
+    setStatusMessage("");
+    setStep("confirm");
+    setError("");
+  };
 
-  const confirm = async () => {
+  const closeConfirm = () => resetModal();
+
+  /** Bayar: buat tagihan PENDING lalu tampilkan pop-up QRIS. */
+  const pay = async () => {
     if (!selected) return;
-    if (!activePayMethod) {
-      setError("Belum ada metode pembayaran aktif.");
+    if (!qris) {
+      setError("QRIS dinamis belum tersedia. Coba lagi sebentar.");
       return;
     }
     setError("");
+    setStatusMessage("");
     const body: SubscribeDto = {
       plan_id: selected.id,
       billing_cycle: cycle,
-      // Backend menyimpan metode sebagai teks bebas; pakai nama tampilannya.
-      payment_method: activePayMethod.name || activePayMethod.code,
+      payment_method: "QRIS",
     };
 
     try {
       const res = await subscribe(body).unwrap();
-      if (res.data) {
-        setNotice(
-          `Paket ${res.data.current.plan_name} (${res.data.current.billing_cycle}) aktif sampai ${formatDate(
-            res.data.current.period_end
-          )}.`
-        );
-        // Sinkronkan siklus UI dengan siklus yang baru dibayar.
-        setCycle(res.data.current.billing_cycle as Cycle);
-      }
-      closeConfirm();
+      // Jangan tandai lunas di frontend: tagihan tetap PENDING sampai admin
+      // mengonfirmasi pembayaran.
+      setPending(res.data ?? null);
+      setStep("qris");
     } catch (e) {
-      const msg =
-        (e as { data?: { message?: string } })?.data?.message ??
-        "Gagal memproses langganan. Coba lagi.";
-      setError(msg);
+      setError(apiErrorMessage(e, "Gagal memproses langganan. Coba lagi."));
+    }
+  };
+
+  /** Cek apakah admin sudah mengonfirmasi tagihan PENDING ini. */
+  const checkStatus = async () => {
+    setStatusMessage("");
+    const res = await overviewQuery.refetch();
+    const invoices = res.data?.data?.invoices ?? [];
+    const invoiceId = pending?.invoice.id;
+    const paid = invoices.some(
+      (invoice) =>
+        invoice.id === invoiceId &&
+        invoice.payment_status.toUpperCase() === "PAID"
+    );
+
+    if (paid) {
+      setNotice(
+        "Pembayaran dikonfirmasi. Paket langganan Anda sudah aktif."
+      );
+      resetModal();
+    } else {
+      setStatusMessage(
+        "Pembayaran masih menunggu verifikasi admin. Coba cek lagi nanti."
+      );
     }
   };
 
   const selBase = selected ? priceFor(selected, cycle) : 0;
   const selTax = taxFor(selBase);
+  // Nominal dari tagihan PENDING adalah acuan; fallback ke nominal QR/hitungan
+  // lokal sebelum tagihan dibuat.
+  const selTotal =
+    pending?.invoice.total_amount ??
+    (qris && !qrisQuery.isFetching ? qris.total_amount : selBase + selTax);
 
   return {
     // data
@@ -173,30 +208,34 @@ export function useSubscribe() {
     // state
     cycle,
     selected,
-    payMethods,
-    activePayMethod,
-    payMethodId,
+    step,
+    pending,
+    qris,
     notice,
     error,
+    statusMessage,
     selBase,
     selTax,
+    selTotal,
     // status
-    isLoading:
-      plansQuery.isLoading || overviewQuery.isLoading || payMethodsQuery.isLoading,
-    isPayMethodsLoading: payMethodsQuery.isLoading,
+    isLoading: plansQuery.isLoading || overviewQuery.isLoading,
+    isQrisLoading: qrisQuery.isLoading || qrisQuery.isFetching,
+    qrisError: qrisQuery.error
+      ? apiErrorMessage(qrisQuery.error, "Gagal memuat QRIS dinamis.")
+      : "",
     isSubmitting: subscribeState.isLoading,
     isError: plansQuery.isError,
     refetch: () => {
       plansQuery.refetch();
       overviewQuery.refetch();
-      payMethodsQuery.refetch();
+      qrisQuery.refetch();
     },
     // handlers
     setCycle,
-    setPayMethodId,
     openConfirm,
     closeConfirm,
-    confirm,
+    pay,
+    checkStatus,
     buttonLabel,
   };
 }

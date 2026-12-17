@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  Clock,
   Crown,
   Loader2,
   RefreshCw,
@@ -10,15 +11,20 @@ import {
 } from "lucide-react";
 import DashboardLayout from "../layout/layout";
 import Pager from "../../components/stock/Pager";
-import { useGetSubscribersQuery } from "../../features/super_admin/superAdminApi";
+import {
+  useConfirmSubscriptionMutation,
+  useGetSubscribersQuery,
+} from "../../features/super_admin/superAdminApi";
 import { formatRupiah } from "../../hooks/dashboard_hook";
 import { formatDate } from "../../utils/formatDate";
+import type { SubscriberItem } from "../../types/dto_super_admin";
 
 const PAGE_SIZE = 10;
 
 const STATUS_FILTERS: { key: string; label: string }[] = [
   { key: "", label: "Semua" },
   { key: "ACTIVE", label: "Aktif" },
+  { key: "PENDING", label: "Menunggu" },
   { key: "EXPIRED", label: "Berakhir" },
 ];
 
@@ -44,6 +50,8 @@ export default function Subscribers() {
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [notice, setNotice] = useState("");
+  const [actionError, setActionError] = useState("");
 
   const { data, isLoading, isFetching, isError, refetch } =
     useGetSubscribersQuery({
@@ -52,6 +60,7 @@ export default function Subscribers() {
       search: search || undefined,
       status: status || undefined,
     });
+  const [confirmSubscription, confirmState] = useConfirmSubscriptionMutation();
 
   const rows = data?.data ?? [];
   const meta = data?.pagination;
@@ -69,6 +78,28 @@ export default function Subscribers() {
   function changeStatus(next: string) {
     setStatus(next);
     setPage(1);
+  }
+
+  async function handleConfirm(item: SubscriberItem) {
+    setNotice("");
+    setActionError("");
+
+    const confirmed = window.confirm(
+      `Konfirmasi pembayaran ${item.invoice_number} sebesar ${formatRupiah(
+        item.total_amount,
+      )}? Paket ${item.plan_name} akan aktif.`,
+    );
+    if (!confirmed) return;
+
+    try {
+      const result = await confirmSubscription(item.subscription_id).unwrap();
+      setNotice(result.message);
+    } catch (error) {
+      setActionError(
+        (error as { data?: { message?: string } })?.data?.message ??
+          "Gagal mengonfirmasi pembayaran langganan.",
+      );
+    }
   }
 
   return (
@@ -92,6 +123,23 @@ export default function Subscribers() {
           Muat ulang
         </button>
       </div>
+
+      {notice && (
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-2xl bg-emerald-50 px-5 py-4 text-sm font-medium text-emerald-700"
+        >
+          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
+          <span>{notice}</span>
+        </div>
+      )}
+
+      {actionError && (
+        <div className="flex items-start gap-3 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+          {actionError}
+        </div>
+      )}
 
       <div className="overflow-hidden rounded-2xl border border-gray-200/70 bg-white shadow-sm">
         <div className="flex flex-col gap-3 border-b border-gray-100 p-4 lg:flex-row lg:items-center lg:justify-between">
@@ -204,10 +252,35 @@ export default function Subscribers() {
                   </td>
 
                   <td className="px-6 py-4">
-                    {item.is_active ? (
+                    {item.payment_status.toUpperCase() === "PENDING" ? (
+                      <>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-100">
+                          <Clock className="h-3.5 w-3.5" />
+                          Menunggu
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleConfirm(item)}
+                          disabled={confirmState.isLoading}
+                          className="mt-2 flex h-8 items-center gap-1.5 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          {confirmState.isLoading ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                          )}
+                          Konfirmasi
+                        </button>
+                      </>
+                    ) : item.is_active ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-100">
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         Aktif
+                      </span>
+                    ) : item.payment_status.toUpperCase() === "CANCELLED" ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-600 ring-1 ring-inset ring-gray-200">
+                        <XCircle className="h-3.5 w-3.5" />
+                        Dibatalkan
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-600 ring-1 ring-inset ring-gray-200">

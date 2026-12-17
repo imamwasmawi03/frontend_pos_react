@@ -317,7 +317,7 @@ export default function MembershipPanel({
     <>
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold leading-tight text-gray-800">Keanggotaan</h2>
+          <h2 className="text-lg font-semibold leading-tight text-gray-800">Program Loyalitas</h2>
           <p className="text-sm text-gray-500">
             Tingkat dan diskon anggota berlaku untuk semua toko milik owner ini.
           </p>

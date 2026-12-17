@@ -82,7 +82,6 @@ export type NavPermission =
   | "return"
   | "user"
   | "attendance"
-  | "tasks"
   | "complaints"
   | "notifications"
   | "setting"
@@ -161,9 +160,8 @@ export function canAccess(raw: string | null | undefined, page: NavPermission): 
     case "setting":
       return role === "OWNER" || role === "MANAGER" || role === "CASHIER";
     case "attendance":
-    case "tasks":
-      // Semua role toko boleh melihat presensi & tugas harian; karyawan
-      // dibatasi ke datanya sendiri di backend.
+      // Semua role toko boleh melihat presensi; karyawan dibatasi ke
+      // datanya sendiri di backend.
       return (
         role === "OWNER" ||
         role === "MANAGER" ||

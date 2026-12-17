@@ -27,7 +27,6 @@ import { discountApi } from "../features/discount/discountApi";
 import { membershipTierApi } from "../features/membership/membershipTierApi";
 import { storeExpenseApi } from "../features/expense/storeExpenseApi";
 import { attendanceApi } from "../features/attendance/attendanceApi";
-import { dailyTaskApi } from "../features/daily_task/dailyTaskApi";
 import { stockTransferApi } from "../features/stock_transfer/stockTransferApi";
 import { storeProductApi } from "../features/store_product/storeProductApi";
 import { cashApi } from "../features/cash/cashApi";
@@ -83,7 +82,6 @@ export const store = configureStore({
     [membershipTierApi.reducerPath]: membershipTierApi.reducer,
     [storeExpenseApi.reducerPath]: storeExpenseApi.reducer,
     [attendanceApi.reducerPath]: attendanceApi.reducer,
-    [dailyTaskApi.reducerPath]: dailyTaskApi.reducer,
     [stockTransferApi.reducerPath]: stockTransferApi.reducer,
     [storeProductApi.reducerPath]: storeProductApi.reducer,
     [cashApi.reducerPath]: cashApi.reducer,
@@ -125,7 +123,6 @@ export const store = configureStore({
       membershipTierApi.middleware,
       storeExpenseApi.middleware,
       attendanceApi.middleware,
-      dailyTaskApi.middleware,
       stockTransferApi.middleware,
       storeProductApi.middleware,
       cashApi.middleware,
