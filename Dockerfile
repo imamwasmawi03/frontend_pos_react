@@ -4,19 +4,21 @@
 FROM node:22-alpine AS builder
 WORKDIR /app
 
+# Vite menanamkan variabel VITE_* saat build, bukan saat runtime.
+# Origin backend dipakai untuk health check (`/health`) dan fallback API.
+ARG VITE_API_ORIGIN=/api
 ARG VITE_API_URL=/api/web
 ARG VITE_API_KEY=
 
+ENV VITE_API_ORIGIN=$VITE_API_ORIGIN
 ENV VITE_API_URL=$VITE_API_URL
 ENV VITE_API_KEY=$VITE_API_KEY
 
 COPY package.json package-lock.json* ./
-RUN npm ci --legacy-peer-deps
+RUN npm ci
 
 COPY . .
-# Jika .env.production ikut ter-copy di server (mis. tidak di-.dockerignore),
-# hapus agar tidak menimpa ENV VITE_* hasil --build-arg dari /opt/frontend_pos_react/.env.production.
-RUN rm -f .env.production .env.local .env && npm run build
+RUN npm run build
 
 # ==================== RUNTIME ====================
 FROM nginx:alpine AS runtime

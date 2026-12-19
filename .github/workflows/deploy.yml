@@ -1,37 +1,9 @@
 name: Deploy Production
 
-# CI/CD frontend_pos_react (Trixora POS Web):
-#   1. quality     : npm ci -> lint -> build (Vite, mode production)
-#   2. build-image : build & push image ke GitHub Container Registry (GHCR)
-#   3. deploy      : SSH ke server -> baca /opt/frontend_pos_react/.env.production ->
-#                    build image di server (dengan build-arg dari .env.production) ->
-#                    recreate container frontend -> health check
-#
-# Domain produksi: https://cashier.trixora.id
-#
-# Repository Variables (Settings > Variables):
-#   PRODUCTION_PATH     - folder project di server (default: /opt/frontend_pos_react)
-#   PRODUCTION_URL      - URL publik frontend (default: https://cashier.trixora.id)
-#   PRODUCTION_SSH_PORT - port SSH server (default: 22)
-#   FRONTEND_PORT       - port host yang di-publish compose.yml (default: 8080)
-#   BACKEND_NETWORK     - nama network Docker backend (default: trixora-pos_default)
-#   VITE_API_URL        - fallback opsional saat build-image di CI (default: /api/web)
-#
-# Repository Secrets (Settings > Secrets):
-#   PRODUCTION_HOST, PRODUCTION_USER, PRODUCTION_SSH_KEY
-#   GHCR_USERNAME, GHCR_TOKEN (opsional; dibutuhkan bila package GHCR private)
-#   VITE_API_KEY        - fallback opsional saat build-image di CI
-#
-# Prasyarat di server produksi (folder PRODUCTION_PATH):
-#   - Dockerfile + source code (jika build image dilakukan di server)
-#   - compose.yml (service frontend, network backend_net external)
-#   - .env.production (dibaca oleh script deploy & env_file pada compose.yml)
-#   - container backend sudah berjalan sehingga network BACKEND_NETWORK ada
-#   - Docker Engine + Docker Compose v2
-
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -45,13 +17,9 @@ concurrency:
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
-  # Folder project frontend di server (berisi compose.yml + .env.production).
   DEPLOY_PATH: ${{ vars.PRODUCTION_PATH || '/opt/frontend_pos_react' }}
-  # Domain publik frontend.
   PRODUCTION_URL: ${{ vars.PRODUCTION_URL || 'https://cashier.trixora.id' }}
-  # Port host yang di-publish compose.yml (8080:80 pada repo ini).
   FRONTEND_PORT: ${{ vars.FRONTEND_PORT || '8080' }}
-  # Network Docker milik backend (compose backend memakai project name `trixora-pos`).
   BACKEND_NETWORK: ${{ vars.BACKEND_NETWORK || 'trixora-pos_default' }}
 
 jobs:
@@ -62,6 +30,7 @@ jobs:
     name: CI - Lint & Build
     runs-on: ubuntu-latest
     timeout-minutes: 20
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -75,9 +44,6 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
-      # Catatan: saat ini ESLint masih melaporkan error lama
-      # (react-hooks/set-state-in-effect, dll). Jadikan non-blocking dulu agar
-      # pipeline tidak merah; hapus continue-on-error setelah backlog dibersihkan.
       - name: Lint
         run: npm run lint
         continue-on-error: true
@@ -86,17 +52,20 @@ jobs:
         run: npm run build
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL || '/api/web' }}
+          VITE_API_KEY: ${{ secrets.VITE_API_KEY || '' }}
 
   # ==========================================================
-  # JOB 2: BUILD & PUSH DOCKER IMAGE (TANPA BACA .env.production REPO)
+  # JOB 2: BUILD & PUSH DOCKER IMAGE
   # ==========================================================
   build-image:
-    name: Build & Push Image
+    name: Docker Build & Push GHCR
     needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 30
+
     outputs:
       digest: ${{ steps.build.outputs.digest }}
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -104,7 +73,7 @@ jobs:
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Login to GHCR
+      - name: Login to GitHub Container Registry
         uses: docker/login-action@v3
         with:
           registry: ${{ env.REGISTRY }}
@@ -137,16 +106,21 @@ jobs:
           cache-to: type=gha,mode=max
 
   # ==========================================================
-  # JOB 3: DEPLOY PRODUCTION (BACA .env.production DI SERVER)
+  # JOB 3: DEPLOY PRODUCTION
   # ==========================================================
   deploy:
     name: Deploy Production
-    needs: [quality, build-image]
+    needs:
+      - quality
+      - build-image
+
     runs-on: ubuntu-latest
     timeout-minutes: 20
+
     environment:
       name: production
       url: ${{ env.PRODUCTION_URL }}
+
     steps:
       - name: Validate SSH Configuration
         env:
@@ -167,7 +141,12 @@ jobs:
           REGISTRY_TOKEN: ${{ secrets.GHCR_TOKEN }}
           REGISTRY_USER: ${{ secrets.GHCR_USERNAME }}
           ACTOR: ${{ github.actor }}
+          DEPLOY_PATH: ${{ env.DEPLOY_PATH }}
+          REGISTRY: ${{ env.REGISTRY }}
+          IMAGE_NAME: ${{ env.IMAGE_NAME }}
           PUBLIC_URL: ${{ env.PRODUCTION_URL }}
+          FRONTEND_PORT: ${{ env.FRONTEND_PORT }}
+          BACKEND_NETWORK: ${{ env.BACKEND_NETWORK }}
         with:
           host: ${{ secrets.PRODUCTION_HOST }}
           username: ${{ secrets.PRODUCTION_USER }}
@@ -175,36 +154,30 @@ jobs:
           port: ${{ vars.PRODUCTION_SSH_PORT || '22' }}
           timeout: 30s
           command_timeout: 10m
-          envs: IMAGE_DIGEST,REGISTRY_TOKEN,REGISTRY_USER,ACTOR,DEPLOY_PATH,REGISTRY,IMAGE_NAME,PUBLIC_URL,FRONTEND_PORT,BACKEND_NETWORK
+          envs: IMAGE_DIGEST,FRONTEND_IMAGE,REGISTRY_TOKEN,REGISTRY_USER,ACTOR,DEPLOY_PATH,REGISTRY,IMAGE_NAME,PUBLIC_URL,FRONTEND_PORT,BACKEND_NETWORK
           script: |
-            set -eu
+            set -euo pipefail
 
             echo "======================================"
             echo " TRIXORA POS FRONTEND DEPLOYMENT"
             echo "======================================"
 
             DEPLOY_PATH="${DEPLOY_PATH:-/opt/frontend_pos_react}"
-            ENV_FILE="$DEPLOY_PATH/.env.production"
-            COMPOSE_FILE="$DEPLOY_PATH/compose.yml"
-            DOCKERFILE="$DEPLOY_PATH/Dockerfile"
+            COMPOSE_FILE="${DEPLOY_PATH}/compose.yml"
+            ENV_FILE="${DEPLOY_PATH}/.env.production"
 
             echo "==> Project directory: $DEPLOY_PATH"
-            echo "==> Env file: $ENV_FILE"
             echo "==> Compose file: $COMPOSE_FILE"
+            echo "==> Env file: $ENV_FILE"
 
             if [ ! -d "$DEPLOY_PATH" ]; then
-              echo "ERROR: Project directory not found" >&2
+              echo "ERROR: Project directory not found"
               exit 1
             fi
 
             if [ ! -f "$COMPOSE_FILE" ]; then
-              echo "ERROR: Docker Compose file not found" >&2
-              ls -lah "$DEPLOY_PATH" >&2
-              exit 1
-            fi
-
-            if [ ! -f "$ENV_FILE" ]; then
-              echo "ERROR: $ENV_FILE not found" >&2
+              echo "ERROR: Docker Compose file not found"
+              ls -lah "$DEPLOY_PATH"
               exit 1
             fi
 
@@ -213,46 +186,50 @@ jobs:
             export FRONTEND_PORT="${FRONTEND_PORT:-8080}"
             export BACKEND_NETWORK="${BACKEND_NETWORK:-trixora-pos_default}"
 
+            if [ -z "${IMAGE_DIGEST:-}" ]; then
+              echo "ERROR: Image digest is empty"
+              exit 1
+            fi
+
+            IMAGE="${REGISTRY}/${IMAGE_NAME}@${IMAGE_DIGEST}"
+            export FRONTEND_IMAGE="$IMAGE"
+            echo "==> Image: $IMAGE"
+
             if ! docker info >/dev/null 2>&1; then
-              echo "ERROR: Docker is unavailable or permission denied" >&2
+              echo "ERROR: Docker is unavailable or permission denied"
               exit 1
             fi
             docker compose version
 
+            if [ -f "$ENV_FILE" ]; then
+              set -a
+              . "$ENV_FILE"
+              set +a
+            fi
+
             echo "==> Validating Docker Compose"
             docker compose -f "$COMPOSE_FILE" config -q
 
-            # Jangan membuat network ini jika belum ada: network default compose
-            # backend punya label khusus, sehingga network buatan manual bisa
-            # membuat deploy backend gagal. Deploy backend terlebih dahulu.
             if ! docker network inspect "$BACKEND_NETWORK" >/dev/null 2>&1; then
-              echo "ERROR: Docker network '$BACKEND_NETWORK' not found." >&2
-              echo "Deploy backend_pos_rust terlebih dahulu agar network tersedia." >&2
+              echo "ERROR: Docker network '$BACKEND_NETWORK' not found."
+              echo "Deploy backend terlebih dahulu agar network tersedia."
               exit 1
             fi
 
-            echo "==> Reading Vite build args from $ENV_FILE"
-            API_URL="$(sed -n 's/^VITE_API_URL=//p' "$ENV_FILE" | tail -n 1 | tr -d '\r')"
-            API_KEY="$(sed -n 's/^VITE_API_KEY=//p' "$ENV_FILE" | tail -n 1 | tr -d '\r')"
-            API_URL="${API_URL:-/api/web}"
-
-            if [ -z "$API_KEY" ]; then
-              echo "ERROR: VITE_API_KEY tidak ditemukan di $ENV_FILE" >&2
-              exit 1
-            fi
-
-            if [ -f "$DOCKERFILE" ]; then
-              echo "==> Building frontend image on server using $ENV_FILE"
-              docker build \
-                -f "$DOCKERFILE" \
-                --build-arg "VITE_API_URL=${API_URL}" \
-                --build-arg "VITE_API_KEY=${API_KEY}" \
-                -t trixora-pos-frontend:latest \
-                "$DEPLOY_PATH"
+            if [ -n "${REGISTRY_TOKEN:-}" ]; then
+              echo "==> Login to GHCR"
+              echo "$REGISTRY_TOKEN" | docker login "$REGISTRY" \
+                -u "${REGISTRY_USER:-$ACTOR}" \
+                --password-stdin
             else
-              echo "ERROR: $DOCKERFILE not found for server-side build using $ENV_FILE" >&2
-              exit 1
+              echo "==> Using existing GHCR authentication"
             fi
+
+            echo "==> Pulling Docker image"
+            docker pull "$IMAGE"
+
+            echo "==> Updating frontend image tag"
+            docker tag "$IMAGE" trixora-pos-frontend:latest
 
             echo "==> Restarting frontend"
             docker compose -f "$COMPOSE_FILE" up -d \
@@ -273,18 +250,17 @@ jobs:
             done
 
             if [ "$HEALTH_OK" -ne 1 ]; then
-              echo "ERROR: Local health check failed" >&2
-              docker compose -f "$COMPOSE_FILE" ps >&2
+              echo "ERROR: Local health check failed"
+              docker compose -f "$COMPOSE_FILE" ps
               docker compose -f "$COMPOSE_FILE" logs --tail=100 frontend >&2
               exit 1
             fi
             echo "==> Local health check successful"
 
-            PUBLIC_URL="${PUBLIC_URL%/}"
             echo "==> Checking public domain: $PUBLIC_URL"
             PUBLIC_OK=0
             for i in $(seq 1 10); do
-              if curl -fsS --max-time 10 "$PUBLIC_URL/" >/dev/null; then
+              if curl -fsS --max-time 10 "$PUBLIC_URL" >/dev/null; then
                 PUBLIC_OK=1
                 break
               fi
@@ -293,7 +269,7 @@ jobs:
             done
 
             if [ "$PUBLIC_OK" -ne 1 ]; then
-              echo "ERROR: Public health check failed" >&2
+              echo "ERROR: Public health check failed"
               docker compose -f "$COMPOSE_FILE" logs --tail=100 frontend >&2
               exit 1
             fi
