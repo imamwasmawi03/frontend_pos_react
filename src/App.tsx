@@ -33,7 +33,7 @@ import { formatDate } from "./utils/formatDate";
 /* Konfigurasi — ubah sesuai kebutuhan                                 */
 /* ------------------------------------------------------------------ */
 
-const APP_NAME = "KasirKu";
+const APP_NAME = "Kasirin";
 const SIGNIN_URL = "/signin";
 const SIGNUP_URL = "/signup";
 
