@@ -14,7 +14,9 @@ COPY package.json package-lock.json* ./
 RUN npm ci --legacy-peer-deps
 
 COPY . .
-RUN npm run build
+# Jika .env.production ikut ter-copy di server (mis. tidak di-.dockerignore),
+# hapus agar tidak menimpa ENV VITE_* hasil --build-arg dari /opt/frontend_pos_react/.env.production.
+RUN rm -f .env.production .env.local .env && npm run build
 
 # ==================== RUNTIME ====================
 FROM nginx:alpine AS runtime
