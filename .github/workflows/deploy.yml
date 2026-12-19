@@ -5,11 +5,11 @@ name: Deploy Production
 #   2. build-image : build & push image ke GitHub Container Registry (GHCR)
 #   3. deploy      : SSH ke server -> pull image -> recreate container frontend -> health check
 #
-# Domain produksi: https://casier.trixora.id
+# Domain produksi: https://cashier.trixora.id
 #
 # Repository Variables (Settings > Variables):
 #   PRODUCTION_PATH     - folder project di server (default: /var/www/casier.trixora.id/frontend_pos_react)
-#   PRODUCTION_URL      - URL publik frontend (default: https://casier.trixora.id)
+#   PRODUCTION_URL      - URL publik frontend (default: https://cashier.trixora.id)
 #   PRODUCTION_SSH_PORT - port SSH server (default: 22)
 #   FRONTEND_PORT       - port host yang di-publish compose.yml (default: 8080)
 #   BACKEND_NETWORK     - nama network Docker backend (default: trixora-pos_default)
@@ -48,7 +48,7 @@ env:
   # Folder project frontend di server (berisi compose.yml + .env.production).
   DEPLOY_PATH: ${{ vars.PRODUCTION_PATH || '/opt/frontend_pos_react' }}
   # Domain publik frontend.
-  PRODUCTION_URL: ${{ vars.PRODUCTION_URL || 'https://casier.trixora.id' }}
+  PRODUCTION_URL: ${{ vars.PRODUCTION_URL || 'https://cashier.trixora.id' }}
   # Port host yang di-publish compose.yml (8080:80 pada repo ini).
   FRONTEND_PORT: ${{ vars.FRONTEND_PORT || '8080' }}
   # Network Docker milik backend (compose backend memakai project name `trixora-pos`).
