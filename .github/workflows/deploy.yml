@@ -2,29 +2,8 @@ name: Deploy Production
 
 # CI/CD frontend_pos_react (Trixora POS Web):
 #   1. quality     : npm ci -> lint -> build (Vite, mode production)
-#   2. build-image : build & push image ke GitHub Container Registry (GHCR)
+#   2. build-image : ambil .env.production sementara dari server -> build & push ke GHCR
 #   3. deploy      : SSH ke server -> pull image -> recreate container frontend -> health check
-#
-# Domain produksi: https://cashier.trixora.id
-#
-# Repository Variables (Settings > Variables):
-#   PRODUCTION_PATH     - folder project di server (default: /opt/frontend_pos_react)
-#   PRODUCTION_URL      - URL publik frontend (default: https://cashier.trixora.id)
-#   PRODUCTION_SSH_PORT - port SSH server (default: 22)
-#   FRONTEND_PORT       - port host yang di-publish compose.yml (default: 8080)
-#   BACKEND_NETWORK     - nama network Docker backend (default: trixora-pos_default)
-#
-# Repository Secrets (Settings > Secrets):
-#   PRODUCTION_HOST, PRODUCTION_USER, PRODUCTION_SSH_KEY
-#   VITE_API_KEY
-#   VITE_API_URL (opsional; fallback ke /api/web)
-#   GHCR_USERNAME, GHCR_TOKEN (opsional; dibutuhkan bila package GHCR private)
-#
-# Prasyarat di server produksi (folder PRODUCTION_PATH):
-#   - compose.yml (service frontend, network backend_net external)
-#   - .env.production (dibaca oleh env_file pada compose.yml)
-#   - container backend sudah berjalan sehingga network BACKEND_NETWORK ada
-#   - Docker Engine + Docker Compose v2
 
 on:
   push:
@@ -68,9 +47,6 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
-      # Catatan: saat ini ESLint masih melaporkan error lama
-      # (react-hooks/set-state-in-effect, dll). Jadikan non-blocking dulu agar
-      # pipeline tidak merah; hapus continue-on-error setelah backlog dibersihkan.
       - name: Lint
         run: npm run lint
         continue-on-error: true
@@ -78,8 +54,7 @@ jobs:
       - name: Build Frontend
         run: npm run build
         env:
-          VITE_API_URL: ${{ secrets.VITE_API_URL || '/api/web' }}
-          VITE_API_KEY: ${{ secrets.VITE_API_KEY }}
+          VITE_API_URL: /api/web
 
   # ==========================================================
   # JOB 2: BUILD & PUSH DOCKER IMAGE
@@ -115,23 +90,35 @@ jobs:
             type=ref,event=branch
             type=raw,value=latest,enable={{is_default_branch}}
 
-      - name: Resolve Vite Build Args
+      - name: Fetch .env.production from Server & Resolve Build Args
         id: vite
         env:
-          SECRET_API_URL: ${{ secrets.VITE_API_URL }}
-          SECRET_API_KEY: ${{ secrets.VITE_API_KEY }}
+          SSH_HOST: ${{ secrets.PRODUCTION_HOST }}
+          SSH_USER: ${{ secrets.PRODUCTION_USER }}
+          SSH_KEY: ${{ secrets.PRODUCTION_SSH_KEY }}
+          SSH_PORT: ${{ vars.PRODUCTION_SSH_PORT || '22' }}
+          REMOTE_ENV_PATH: ${{ env.DEPLOY_PATH }}/.env.production
         run: |
           set -eu
-          API_URL="${SECRET_API_URL:-}"
-          API_KEY="${SECRET_API_KEY:-}"
+          TMP_ENV="$(mktemp)"
+          KEY_FILE="$(mktemp)"
+          trap 'rm -f "$TMP_ENV" "$KEY_FILE"' EXIT
 
-          if [ -f .env.production ]; then
-            [ -z "$API_URL" ] && API_URL="$(sed -n 's/^VITE_API_URL=//p' .env.production | tr -d '\r' | sed 's/^["'\'']//; s/["'\'']$//' | tail -n 1)"
-            [ -z "$API_KEY" ] && API_KEY="$(sed -n 's/^VITE_API_KEY=//p' .env.production | tr -d '\r' | sed 's/^["'\'']//; s/["'\'']$//' | tail -n 1)"
-          fi
+          printf '%s\n' "$SSH_KEY" > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+
+          ssh -i "$KEY_FILE" \
+            -p "$SSH_PORT" \
+            -o StrictHostKeyChecking=accept-new \
+            -o UserKnownHostsFile=/dev/null \
+            "${SSH_USER}@${SSH_HOST}" \
+            "cat '$REMOTE_ENV_PATH'" > "$TMP_ENV"
+
+          API_URL="$(sed -n 's/^VITE_API_URL=//p' "$TMP_ENV" | tr -d '\r' | sed 's/^["'\'']//; s/["'\'']$//' | tail -n 1)"
+          API_KEY="$(sed -n 's/^VITE_API_KEY=//p' "$TMP_ENV" | tr -d '\r' | sed 's/^["'\'']//; s/["'\'']$//' | tail -n 1)"
 
           if [ -z "$API_KEY" ]; then
-            echo "::error::VITE_API_KEY tidak ditemukan (set secrets.VITE_API_KEY di GitHub Actions)"
+            echo "::error::VITE_API_KEY tidak ditemukan di $REMOTE_ENV_PATH"
             exit 1
           fi
 
@@ -247,9 +234,6 @@ jobs:
             echo "==> Validating Docker Compose"
             docker compose -f "$COMPOSE_FILE" config -q
 
-            # Jangan membuat network ini jika belum ada: network default compose
-            # backend punya label khusus, sehingga network buatan manual bisa
-            # membuat deploy backend gagal. Deploy backend terlebih dahulu.
             if ! docker network inspect "$BACKEND_NETWORK" >/dev/null 2>&1; then
               echo "ERROR: Docker network '$BACKEND_NETWORK' not found." >&2
               echo "Deploy backend_pos_rust terlebih dahulu agar network tersedia." >&2
@@ -268,8 +252,6 @@ jobs:
             echo "==> Pulling Docker image"
             docker pull "$IMAGE"
 
-            # compose.yml memakai image lokal `trixora-pos-frontend:latest`;
-            # samakan tag agar `compose up` memakai image hasil build CI.
             echo "==> Updating frontend image tag"
             docker tag "$IMAGE" trixora-pos-frontend:latest
 
