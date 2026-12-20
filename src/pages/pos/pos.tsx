@@ -230,7 +230,7 @@ export default function Pos() {
     qtyByProduct,
     isLoading,
     isCategoriesLoading,
-    isFetching,
+    // isFetching,
     isError,
     refetch,
     isCartsLoading,
