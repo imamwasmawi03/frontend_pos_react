@@ -887,14 +887,14 @@ export default function Pos() {
 
           {/* Section title + search */}
           <div className="mt-3 flex items-center justify-between gap-3">
-            <div>
+            {/* <div>
               <h2 className="text-base font-semibold leading-tight text-gray-800">Semua Menu</h2>
               <p className="flex items-center gap-1 text-xs leading-tight text-gray-500">
                 <MapPin className="h-3 w-3 text-blue-600" />
                 {storeLabel}  ·  {totalItems} produk
                 {isFetching && "  ·  memperbarui..."}
               </p>
-            </div>
+            </div> */}
             <div className="flex items-center gap-2">
               <div className="relative w-full max-w-[14rem]">
                 <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />

@@ -195,7 +195,7 @@ export default function BarcodeScanner({ onScan, disabled }: BarcodeScannerProps
                   }}
                   disabled={busy || disabled}
                   placeholder="Scan / ketik barcode lalu Enter"
-                  className="h-8 w-56 rounded-lg bg-white pl-8 pr-2 text-xs text-gray-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+                  className="h-8 w-28 sm:w-56 rounded-lg bg-white pl-8 pr-2 text-xs text-gray-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
                 />
               </div>
               <button
