@@ -192,17 +192,25 @@ const rupiah = (n: number) =>
 
 function Logo({ light }: { light?: boolean }) {
   return (
-    <a href="#top" className="flex items-center gap-2.5">
+    <a href="#top" className="flex items-center gap-2 sm:gap-2.5">
       <span
         className={
           light
-            ? "flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-white"
-            : "flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-200"
+            ? "flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-white sm:h-10 sm:w-10"
+            : "flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-200 sm:h-10 sm:w-10"
         }
       >
-        <Store className="h-5 w-5" />
+        <Store className="h-4 w-4 sm:h-5 sm:w-5" />
       </span>
-      <span className={light ? "text-lg font-bold text-white" : "text-lg font-bold text-gray-900"}>{APP_NAME}</span>
+      <span
+        className={
+          light
+            ? "text-base font-bold text-white sm:text-lg"
+            : "text-base font-bold text-gray-900 sm:text-lg"
+        }
+      >
+        {APP_NAME}
+      </span>
     </a>
   );
 }
@@ -210,8 +218,10 @@ function Logo({ light }: { light?: boolean }) {
 function SectionTitle({ title, desc, center = true }: { title: string; desc: string; center?: boolean }) {
   return (
     <div className={center ? "mx-auto max-w-2xl text-center" : "max-w-xl"}>
-      <h2 className="text-3xl font-bold leading-tight tracking-tight text-gray-900 sm:text-4xl">{title}</h2>
-      <p className="mt-3 text-base text-gray-600">{desc}</p>
+      <h2 className="text-2xl font-bold leading-tight tracking-tight text-gray-900 sm:text-3xl lg:text-4xl">
+        {title}
+      </h2>
+      <p className="mt-2 text-sm leading-relaxed text-gray-600 sm:mt-3 sm:text-base">{desc}</p>
     </div>
   );
 }
@@ -230,19 +240,21 @@ function HeroPreview() {
       <div className="absolute -left-6 -top-6 h-40 w-40 rounded-full bg-blue-200/50 blur-2xl" />
       <div className="absolute -bottom-8 -right-4 h-40 w-40 rounded-full bg-blue-300/40 blur-2xl" />
 
-      <div className="relative rounded-3xl border border-gray-100 bg-white p-5 shadow-2xl shadow-blue-200/60">
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="text-sm text-gray-500">Penjualan hari ini, semua cabang</p>
-            <p className="mt-1 text-3xl font-bold text-gray-900">Rp 18.450.000</p>
+      <div className="relative rounded-3xl border border-gray-100 bg-white p-4 shadow-2xl shadow-blue-200/60 sm:p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs text-gray-500 sm:text-sm">Penjualan hari ini, semua cabang</p>
+            <p className="mt-1 text-xl font-bold text-gray-900 min-[380px]:text-2xl sm:text-3xl">
+              Rp 18.450.000
+            </p>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-600">
-            <TrendingUp className="h-3.5 w-3.5" />
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-600 sm:px-2.5 sm:text-xs">
+            <TrendingUp className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
             +12,4%
           </span>
         </div>
 
-        <div className="mt-5 flex h-24 items-end gap-2">
+        <div className="mt-4 flex h-20 items-end gap-2 sm:mt-5 sm:h-24">
           {bars.map((h, i) => (
             <div
               key={i}
@@ -256,12 +268,12 @@ function HeroPreview() {
           ))}
         </div>
 
-        <ul className="mt-5 space-y-3">
+        <ul className="mt-4 space-y-3 sm:mt-5">
           {stores.map((s) => (
             <li key={s.name}>
-              <div className="flex items-center justify-between text-sm">
-                <span className="font-medium text-gray-700">{s.name}</span>
-                <span className="font-semibold text-gray-900">{s.value}</span>
+              <div className="flex items-center justify-between gap-3 text-xs sm:text-sm">
+                <span className="min-w-0 truncate font-medium text-gray-700">{s.name}</span>
+                <span className="shrink-0 font-semibold text-gray-900">{s.value}</span>
               </div>
               <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-gray-100">
                 <div
@@ -346,10 +358,13 @@ export default function Landing() {
     );
 
   return (
-    <div id="top" className="min-h-screen bg-white text-gray-800 antialiased">
+    <div
+      id="top"
+      className="min-h-screen overflow-x-hidden bg-white text-sm text-gray-800 antialiased sm:text-base"
+    >
       {/* Navbar */}
       <header className="sticky top-0 z-40 border-b border-gray-100 bg-white/85 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-5">
           <Logo />
 
           <nav className="hidden items-center gap-8 md:flex" aria-label="Navigasi utama">
@@ -387,7 +402,7 @@ export default function Landing() {
         </div>
 
         {menuOpen && (
-          <div className="border-t border-gray-100 bg-white px-5 pb-5 pt-3 md:hidden">
+          <div className="border-t border-gray-100 bg-white px-4 pb-5 pt-3 sm:px-5 md:hidden">
             <nav className="flex flex-col" aria-label="Navigasi seluler">
               {navLinks.map((l) => (
                 <a
@@ -421,37 +436,37 @@ export default function Landing() {
       <main>
         {/* Hero */}
         <section className="relative overflow-hidden bg-gradient-to-b from-blue-50 via-white to-white">
-          <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-14 lg:grid-cols-2 lg:pb-28 lg:pt-20">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:gap-14 sm:px-5 sm:pb-20 sm:pt-14 lg:grid-cols-2 lg:pb-28 lg:pt-20">
             <div>
-              <h1 className="text-4xl font-bold leading-[1.1] tracking-tight text-gray-900 sm:text-5xl">
+              <h1 className="text-[1.75rem] font-bold leading-[1.15] tracking-tight text-gray-900 sm:text-4xl sm:leading-[1.1] lg:text-5xl">
                 Semua cabang tokomu, dikelola dari satu kasir.
               </h1>
-              <p className="mt-5 max-w-xl text-lg text-gray-600">
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-gray-600 sm:mt-5 sm:text-lg">
                 {APP_NAME} adalah aplikasi POS untuk usaha dengan banyak toko. Layani pelanggan, atur stok, dan
                 bandingkan penjualan antar cabang tanpa berpindah aplikasi.
               </p>
 
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row">
                 <a
                   href={SIGNUP_URL}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 px-7 text-sm font-semibold text-white shadow-lg shadow-blue-200 transition hover:from-blue-700 hover:to-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-300"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 px-7 text-sm font-semibold text-white shadow-lg shadow-blue-200 transition hover:from-blue-700 hover:to-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-300 sm:w-auto"
                 >
                   Mulai Sekarang
                   <ArrowRight className="h-4 w-4" />
                 </a>
                 <a
                   href="#harga"
-                  className="inline-flex h-12 items-center justify-center rounded-xl border border-gray-300 bg-white px-7 text-sm font-semibold text-gray-700 transition hover:border-blue-500 hover:text-blue-600"
+                  className="inline-flex h-12 w-full items-center justify-center rounded-xl border border-gray-300 bg-white px-7 text-sm font-semibold text-gray-700 transition hover:border-blue-500 hover:text-blue-600 sm:w-auto"
                 >
                   Lihat Harga
                 </a>
               </div>
 
-              <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-600">
+              <ul className="mt-6 flex flex-col gap-2 text-xs text-gray-600 sm:mt-8 sm:flex-row sm:flex-wrap sm:gap-x-6 sm:text-sm">
                 {["Kasir, stok, dan laporan jadi satu", "Pembayaran tunai dan QRIS", "Cocok untuk 1 hingga banyak cabang"].map(
                   (t) => (
                     <li key={t} className="flex items-center gap-2">
-                      <Check className="h-4 w-4 text-blue-600" />
+                      <Check className="h-4 w-4 shrink-0 text-blue-600" />
                       {t}
                     </li>
                   ),
@@ -465,15 +480,15 @@ export default function Landing() {
 
         {/* Cocok untuk */}
         <section aria-label="Jenis usaha" className="border-y border-gray-100 bg-white">
-          <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-5 py-10 lg:grid-cols-4">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-5 px-4 py-8 min-[480px]:grid-cols-2 sm:gap-6 sm:px-5 sm:py-10 lg:grid-cols-4">
             {useCases.map(({ icon: Icon, title, desc }) => (
               <div key={title} className="flex items-center gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-100 to-blue-50 text-blue-600">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-100 to-blue-50 text-blue-600 sm:h-11 sm:w-11">
                   <Icon className="h-5 w-5" />
                 </span>
-                <div>
-                  <p className="font-semibold text-gray-800">{title}</p>
-                  <p className="text-sm text-gray-500">{desc}</p>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-gray-800 sm:text-base">{title}</p>
+                  <p className="text-xs text-gray-500 sm:text-sm">{desc}</p>
                 </div>
               </div>
             ))}
@@ -481,23 +496,23 @@ export default function Landing() {
         </section>
 
         {/* Fitur */}
-        <section id="fitur" className="scroll-mt-20 py-20">
-          <div className="mx-auto max-w-6xl px-5">
+        <section id="fitur" className="scroll-mt-20 py-14 sm:py-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-5">
             <SectionTitle
               title="Semua yang dibutuhkan kasir dan pemilik toko"
               desc="Dari transaksi di meja kasir sampai laporan akhir bulan, semuanya ada di satu tempat."
             />
 
-            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-8 grid gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
               {features.map(({ icon: Icon, title, desc }) => (
                 <div
                   key={title}
-                  className="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-100"
+                  className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-100 sm:p-6"
                 >
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-100 to-blue-50 text-blue-600">
-                    <Icon className="h-6 w-6" />
+                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-100 to-blue-50 text-blue-600 sm:h-12 sm:w-12">
+                    <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
                   </span>
-                  <h3 className="mt-5 text-lg font-semibold text-gray-900">{title}</h3>
+                  <h3 className="mt-4 text-base font-semibold text-gray-900 sm:mt-5 sm:text-lg">{title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-gray-600">{desc}</p>
                 </div>
               ))}
@@ -506,18 +521,21 @@ export default function Landing() {
         </section>
 
         {/* Multi toko */}
-        <section id="multitoko" className="scroll-mt-20 bg-gradient-to-br from-blue-600 to-blue-500 py-20 text-white">
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 lg:grid-cols-2">
+        <section
+          id="multitoko"
+          className="scroll-mt-20 bg-gradient-to-br from-blue-600 to-blue-500 py-14 text-white sm:py-20"
+        >
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:gap-12 sm:px-5 lg:grid-cols-2">
             <div>
-              <h2 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+              <h2 className="text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl">
                 Buka cabang baru tanpa ribet menambah sistem.
               </h2>
-              <p className="mt-4 text-blue-100">
+              <p className="mt-3 text-sm leading-relaxed text-blue-100 sm:mt-4 sm:text-base">
                 Setiap toko punya alamat, jam operasional, manajer, dan timnya sendiri. Sebagai pemilik, Anda melihat
                 semuanya sekaligus.
               </p>
 
-              <ul className="mt-8 space-y-4">
+              <ul className="mt-6 space-y-3 sm:mt-8 sm:space-y-4">
                 {[
                   "Bandingkan penjualan dan transaksi antar cabang",
                   "Atur jam buka, manajer, dan jumlah karyawan tiap toko",
@@ -527,15 +545,15 @@ export default function Landing() {
                     <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/20">
                       <Check className="h-4 w-4" />
                     </span>
-                    <span className="text-blue-50">{t}</span>
+                    <span className="text-sm text-blue-50 sm:text-base">{t}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="rounded-3xl bg-white p-5 text-gray-800 shadow-2xl shadow-blue-900/20">
+            <div className="rounded-3xl bg-white p-4 text-gray-800 shadow-2xl shadow-blue-900/20 sm:p-5">
               <div className="mb-4 flex items-center justify-between gap-3">
-                <p className="font-semibold">Daftar toko</p>
+                <p className="text-sm font-semibold sm:text-base">Daftar toko</p>
                 <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-600">
                   {totalStores.toLocaleString("id-ID")} toko
                 </span>
@@ -545,7 +563,7 @@ export default function Landing() {
                 <ul className="divide-y divide-gray-100" aria-label="Memuat daftar toko">
                   {[0, 1, 2, 3].map((row) => (
                     <li key={row} className="flex items-center gap-3 py-3">
-                      <span className="h-11 w-11 shrink-0 animate-pulse rounded-xl bg-gray-100" />
+                      <span className="h-10 w-10 shrink-0 animate-pulse rounded-xl bg-gray-100 sm:h-11 sm:w-11" />
                       <div className="min-w-0 flex-1 space-y-2">
                         <div className="h-3 w-2/3 animate-pulse rounded bg-gray-100" />
                         <div className="h-3 w-1/2 animate-pulse rounded bg-gray-50" />
@@ -554,12 +572,12 @@ export default function Landing() {
                   ))}
                 </ul>
               ) : storesError ? (
-                <div className="flex items-start gap-3 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-700">
+                <div className="flex items-start gap-3 rounded-2xl bg-amber-50 px-4 py-3 text-xs text-amber-700 sm:text-sm">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                   Daftar toko belum dapat dimuat. Silakan coba beberapa saat lagi.
                 </div>
               ) : publicStores.length === 0 ? (
-                <div className="flex items-start gap-3 rounded-2xl bg-gray-50 px-4 py-3 text-sm text-gray-500">
+                <div className="flex items-start gap-3 rounded-2xl bg-gray-50 px-4 py-3 text-xs text-gray-500 sm:text-sm">
                   <Store className="mt-0.5 h-4 w-4 shrink-0" />
                   Belum ada toko yang terdaftar.
                 </div>
@@ -567,7 +585,7 @@ export default function Landing() {
                 <ul className="divide-y divide-gray-100">
                   {publicStores.map((s) => (
                     <li key={s.id} className="flex items-center gap-3 py-3">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-blue-500 text-white">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-blue-500 text-white sm:h-11 sm:w-11">
                         <Store className="h-5 w-5" />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -577,10 +595,10 @@ export default function Landing() {
                         </p>
                       </div>
                       <div className="shrink-0 text-right">
-                        <p className="text-xs text-gray-400">
+                        <p className="text-[11px] text-gray-400 sm:text-xs">
                           {s.created_at ? formatDate(s.created_at) : "Baru"}
                         </p>
-                        <span className="text-xs font-semibold text-blue-600">Terdaftar</span>
+                        <span className="text-[11px] font-semibold text-blue-600 sm:text-xs">Terdaftar</span>
                       </div>
                     </li>
                   ))}
@@ -591,17 +609,20 @@ export default function Landing() {
         </section>
 
         {/* Cara kerja */}
-        <section className="py-20">
-          <div className="mx-auto max-w-6xl px-5">
-            <SectionTitle title="Mulai dalam tiga langkah" desc="Tidak perlu perangkat khusus. Cukup browser dan beberapa menit untuk menyiapkan toko." />
+        <section className="py-14 sm:py-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-5">
+            <SectionTitle
+              title="Mulai dalam tiga langkah"
+              desc="Tidak perlu perangkat khusus. Cukup browser dan beberapa menit untuk menyiapkan toko."
+            />
 
-            <ol className="mt-12 grid gap-6 md:grid-cols-3">
+            <ol className="mt-8 grid gap-4 sm:mt-12 sm:gap-6 md:grid-cols-3">
               {steps.map((s, i) => (
-                <li key={s.title} className="relative rounded-3xl border border-gray-100 bg-white p-6 shadow-sm">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-blue-500 text-sm font-bold text-white shadow-lg shadow-blue-200">
+                <li key={s.title} className="relative rounded-3xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-blue-500 text-sm font-bold text-white shadow-lg shadow-blue-200 sm:h-10 sm:w-10">
                     {i + 1}
                   </span>
-                  <h3 className="mt-5 text-lg font-semibold text-gray-900">{s.title}</h3>
+                  <h3 className="mt-4 text-base font-semibold text-gray-900 sm:mt-5 sm:text-lg">{s.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-gray-600">{s.desc}</p>
                 </li>
               ))}
@@ -610,11 +631,14 @@ export default function Landing() {
         </section>
 
         {/* Harga */}
-        <section id="harga" className="scroll-mt-20 bg-gray-50 py-20">
-          <div className="mx-auto max-w-6xl px-5">
-            <SectionTitle title="Harga yang tumbuh bersama usaha Anda" desc="Pilih paket sesuai jumlah toko dan tim. Anda bisa berpindah paket kapan saja." />
+        <section id="harga" className="scroll-mt-20 bg-gray-50 py-14 sm:py-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-5">
+            <SectionTitle
+              title="Harga yang tumbuh bersama usaha Anda"
+              desc="Pilih paket sesuai jumlah toko dan tim. Anda bisa berpindah paket kapan saja."
+            />
 
-            <div className="mt-8 flex justify-center">
+            <div className="mt-6 flex justify-center sm:mt-8">
               <div className="flex items-center gap-1 rounded-xl bg-white p-1 shadow-sm">
                 {[
                   { label: "Bulanan", value: false },
@@ -626,8 +650,8 @@ export default function Landing() {
                     onClick={() => setYearly(o.value)}
                     className={
                       yearly === o.value
-                        ? "flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white shadow-md shadow-blue-200"
-                        : "flex items-center gap-2 rounded-lg px-5 py-2 text-sm font-medium text-gray-600 transition hover:text-blue-600"
+                        ? "flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-md shadow-blue-200 sm:gap-2 sm:px-5 sm:text-sm"
+                        : "flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium text-gray-600 transition hover:text-blue-600 sm:gap-2 sm:px-5 sm:text-sm"
                     }
                   >
                     {o.label}
@@ -635,8 +659,8 @@ export default function Landing() {
                       <span
                         className={
                           yearly
-                            ? "rounded-full bg-white/20 px-2 text-[10px] font-semibold"
-                            : "rounded-full bg-emerald-50 px-2 text-[10px] font-semibold text-emerald-600"
+                            ? "rounded-full bg-white/20 px-1.5 text-[10px] font-semibold sm:px-2"
+                            : "rounded-full bg-emerald-50 px-1.5 text-[10px] font-semibold text-emerald-600 sm:px-2"
                         }
                       >
                         Hemat {maxYearlyDiscount}%
@@ -647,35 +671,35 @@ export default function Landing() {
               </div>
             </div>
 
-            <div className="mt-12 grid gap-6 lg:grid-cols-3">
+            <div className="mt-10 grid gap-6 sm:mt-12 lg:grid-cols-3">
               {plans.map((p) => (
                 <div
                   key={p.id}
                   className={
                     p.popular
-                      ? "relative flex flex-col rounded-3xl border-2 border-blue-500 bg-white p-7 shadow-xl shadow-blue-100"
-                      : "relative flex flex-col rounded-3xl border border-gray-100 bg-white p-7 shadow-sm"
+                      ? "relative flex flex-col rounded-3xl border-2 border-blue-500 bg-white p-5 shadow-xl shadow-blue-100 sm:p-7"
+                      : "relative flex flex-col rounded-3xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7"
                   }
                 >
                   {p.popular && (
-                    <span className="absolute -top-3 left-7 rounded-full bg-gradient-to-r from-blue-600 to-blue-500 px-3 py-1 text-xs font-semibold text-white shadow-md shadow-blue-200">
+                    <span className="absolute -top-3 left-5 rounded-full bg-gradient-to-r from-blue-600 to-blue-500 px-3 py-1 text-xs font-semibold text-white shadow-md shadow-blue-200 sm:left-7">
                       Paling populer
                     </span>
                   )}
-                  <h3 className="text-lg font-semibold text-gray-900">{p.name}</h3>
-                  <p className="text-sm text-gray-500">{p.description}</p>
+                  <h3 className="text-base font-semibold text-gray-900 sm:text-lg">{p.name}</h3>
+                  <p className="text-xs text-gray-500 sm:text-sm">{p.description}</p>
 
-                  <p className="mt-6 text-4xl font-bold text-gray-900">
+                  <p className="mt-5 text-3xl font-bold text-gray-900 sm:mt-6 sm:text-4xl">
                     {rupiah(monthlyEquivalent(p))}
-                    <span className="text-sm font-medium text-gray-400"> /bulan</span>
+                    <span className="text-xs font-medium text-gray-400 sm:text-sm"> /bulan</span>
                   </p>
-                  <p className="mt-1 h-5 text-sm text-gray-500">
+                  <p className="mt-1 min-h-5 text-xs text-gray-500 sm:text-sm">
                     {yearly
                       ? `Ditagih ${rupiah(annualTotal(p))} per tahun`
                       : "Ditagih setiap bulan"}
                   </p>
 
-                  <ul className="mt-6 flex-1 space-y-3">
+                  <ul className="mt-5 flex-1 space-y-3 sm:mt-6">
                     {p.features.map((f) => (
                       <li key={f} className="flex items-start gap-3 text-sm text-gray-600">
                         <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600">
@@ -690,8 +714,8 @@ export default function Landing() {
                     href={SIGNUP_URL}
                     className={
                       p.popular
-                        ? "mt-8 flex h-12 items-center justify-center rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-sm font-semibold text-white shadow-lg shadow-blue-200 transition hover:from-blue-700 hover:to-blue-600"
-                        : "mt-8 flex h-12 items-center justify-center rounded-xl border border-gray-300 text-sm font-semibold text-gray-700 transition hover:border-blue-500 hover:bg-blue-50 hover:text-blue-600"
+                        ? "mt-6 flex h-12 items-center justify-center rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-sm font-semibold text-white shadow-lg shadow-blue-200 transition hover:from-blue-700 hover:to-blue-600 sm:mt-8"
+                        : "mt-6 flex h-12 items-center justify-center rounded-xl border border-gray-300 text-sm font-semibold text-gray-700 transition hover:border-blue-500 hover:bg-blue-50 hover:text-blue-600 sm:mt-8"
                     }
                   >
                     Pilih {p.name}
@@ -705,25 +729,25 @@ export default function Landing() {
         </section>
 
         {/* Pembayaran & keamanan ringkas */}
-        <section className="py-20">
-          <div className="mx-auto grid max-w-6xl gap-6 px-5 md:grid-cols-2">
-            <div className="flex gap-5 rounded-3xl border border-gray-100 bg-white p-7 shadow-sm">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-100 to-blue-50 text-blue-600">
-                <CreditCard className="h-6 w-6" />
+        <section className="py-14 sm:py-20">
+          <div className="mx-auto grid max-w-6xl gap-4 px-4 sm:gap-6 sm:px-5 md:grid-cols-2">
+            <div className="flex gap-4 rounded-3xl border border-gray-100 bg-white p-5 shadow-sm sm:gap-5 sm:p-7">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-100 to-blue-50 text-blue-600 sm:h-12 sm:w-12">
+                <CreditCard className="h-5 w-5 sm:h-6 sm:w-6" />
               </span>
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900">Terima semua cara bayar</h3>
+              <div className="min-w-0">
+                <h3 className="text-base font-semibold text-gray-900 sm:text-lg">Terima semua cara bayar</h3>
                 <p className="mt-2 text-sm leading-relaxed text-gray-600">
                   Tunai, QRIS, transfer bank, kartu, dan e-wallet. Aktifkan hanya metode yang toko Anda pakai.
                 </p>
               </div>
             </div>
-            <div className="flex gap-5 rounded-3xl border border-gray-100 bg-white p-7 shadow-sm">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-100 to-blue-50 text-blue-600">
-                <ShieldCheck className="h-6 w-6" />
+            <div className="flex gap-4 rounded-3xl border border-gray-100 bg-white p-5 shadow-sm sm:gap-5 sm:p-7">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-100 to-blue-50 text-blue-600 sm:h-12 sm:w-12">
+                <ShieldCheck className="h-5 w-5 sm:h-6 sm:w-6" />
               </span>
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900">Peran yang jelas untuk tim</h3>
+              <div className="min-w-0">
+                <h3 className="text-base font-semibold text-gray-900 sm:text-lg">Peran yang jelas untuk tim</h3>
                 <p className="mt-2 text-sm leading-relaxed text-gray-600">
                   Admin, kasir, koki, dan pelayan punya peran masing-masing, sehingga tanggung jawab di tiap toko
                   tetap rapi.
@@ -734,11 +758,14 @@ export default function Landing() {
         </section>
 
         {/* FAQ */}
-        <section id="faq" className="scroll-mt-20 bg-gray-50 py-20">
-          <div className="mx-auto max-w-3xl px-5">
-            <SectionTitle title="Pertanyaan yang sering diajukan" desc="Belum menemukan jawabannya? Hubungi kami setelah mendaftar." />
+        <section id="faq" className="scroll-mt-20 bg-gray-50 py-14 sm:py-20">
+          <div className="mx-auto max-w-3xl px-4 sm:px-5">
+            <SectionTitle
+              title="Pertanyaan yang sering diajukan"
+              desc="Belum menemukan jawabannya? Hubungi kami setelah mendaftar."
+            />
 
-            <div className="mt-10 space-y-3">
+            <div className="mt-8 space-y-3 sm:mt-10">
               {faqs.map((f, i) => {
                 const open = openFaq === i;
                 return (
@@ -747,9 +774,9 @@ export default function Landing() {
                       type="button"
                       aria-expanded={open}
                       onClick={() => setOpenFaq(open ? null : i)}
-                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
+                      className="flex w-full items-center justify-between gap-3 px-4 py-4 text-left sm:gap-4 sm:px-5"
                     >
-                      <span className="font-semibold text-gray-800">{f.q}</span>
+                      <span className="text-sm font-semibold leading-snug text-gray-800 sm:text-base">{f.q}</span>
                       <ChevronDown
                         className={
                           open
@@ -758,7 +785,9 @@ export default function Landing() {
                         }
                       />
                     </button>
-                    {open && <p className="px-5 pb-5 text-sm leading-relaxed text-gray-600">{f.a}</p>}
+                    {open && (
+                      <p className="px-4 pb-5 text-sm leading-relaxed text-gray-600 sm:px-5">{f.a}</p>
+                    )}
                   </div>
                 );
               })}
@@ -767,18 +796,20 @@ export default function Landing() {
         </section>
 
         {/* CTA akhir */}
-        <section className="px-5 py-20">
-          <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 to-blue-500 px-8 py-14 text-center text-white shadow-xl shadow-blue-200">
+        <section className="px-4 py-14 sm:px-5 sm:py-20">
+          <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 to-blue-500 px-5 py-10 text-center text-white shadow-xl shadow-blue-200 sm:px-8 sm:py-14">
             <div className="absolute -right-10 -top-12 h-40 w-40 rounded-full bg-white/10" />
             <div className="absolute -bottom-16 left-10 h-32 w-32 rounded-full bg-white/10" />
             <div className="relative">
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Siap merapikan semua cabang?</h2>
-              <p className="mx-auto mt-3 max-w-xl text-blue-100">
+              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
+                Siap merapikan semua cabang?
+              </h2>
+              <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-blue-100 sm:text-base">
                 Buat akun, siapkan toko pertama, dan mulai berjualan hari ini.
               </p>
               <a
                 href={SIGNUP_URL}
-                className="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-white px-7 text-sm font-semibold text-blue-600 shadow-lg transition hover:bg-blue-50"
+                className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-white px-7 text-sm font-semibold text-blue-600 shadow-lg transition hover:bg-blue-50 sm:mt-8 sm:w-auto"
               >
                 Daftar Sekarang
                 <ArrowRight className="h-4 w-4" />
@@ -790,8 +821,8 @@ export default function Landing() {
 
       {/* Footer */}
       <footer className="bg-gray-900 text-gray-400">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
-          <div>
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-4 py-10 sm:px-5 sm:py-14 md:grid-cols-[1.4fr_1fr_1fr] md:gap-10">
+          <div className="col-span-2 md:col-span-1">
             <Logo light />
             <p className="mt-4 max-w-xs text-sm leading-relaxed">
               Aplikasi POS untuk usaha dengan satu atau banyak toko.
@@ -828,7 +859,7 @@ export default function Landing() {
           </div>
         </div>
 
-        <div className="border-t border-white/10 px-5 py-6 text-center text-xs">
+        <div className="border-t border-white/10 px-4 py-5 text-center text-[11px] sm:px-5 sm:py-6 sm:text-xs">
           © {new Date().getFullYear()} {APP_NAME}. Hak cipta dilindungi.
         </div>
       </footer>
