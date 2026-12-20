@@ -96,7 +96,7 @@ export default function StorePage() {
       </div>
 
       {/* Ringkasan */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="hidden grid-cols-3 gap-4 sm:grid">
         {stats.map(({ label, value, icon: Icon, featured }) => (
           <div
             key={label}

@@ -166,7 +166,7 @@ export default function Employee() {
       </div>
 
       {/* Ringkasan */}
-      <div className="grid grid-cols-4 gap-4 xl:grid-cols-4">
+      <div className="hidden grid-cols-4 gap-4 sm:grid xl:grid-cols-4">
         {stats.map(({ label, value, icon: Icon, featured }) => (
           <div
             key={label}
