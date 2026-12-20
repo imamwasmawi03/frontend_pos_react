@@ -1746,10 +1746,10 @@ export default function Pos() {
                       )}
 
                       {needsCashSession && (
-                        <div className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+                        <div className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 p-3 sm:p-4">
                           <div className="flex items-start gap-2">
                             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-                            <div className="flex-1">
+                            <div className="min-w-0 flex-1">
                               <p className="text-sm font-semibold text-amber-800">
                                 Sesi kas belum dibuka
                               </p>
@@ -1764,27 +1764,24 @@ export default function Pos() {
                                   {cashOpenError}
                                 </p>
                               )}
-                              <div className="mt-2 flex items-center gap-2">
+                              <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
                                 <input
                                   type="number"
+                                  inputMode="decimal"
                                   min={0}
                                   step="any"
                                   value={cashOpeningAmount}
-                                  onChange={(e) =>
-                                    setCashOpeningAmount(e.target.value)
-                                  }
+                                  onChange={(e) => setCashOpeningAmount(e.target.value)}
                                   placeholder="Saldo awal kas"
-                                  className="h-9 flex-1 rounded-xl border border-amber-300 bg-white px-3 text-sm text-gray-800 focus:border-amber-500 focus:outline-none"
+                                  className="h-10 w-full min-w-0 rounded-xl border border-amber-300 bg-white px-3 text-base text-gray-800 focus:border-amber-500 focus:outline-none sm:h-9 sm:flex-1 sm:text-sm"
                                 />
                                 <button
                                   type="button"
                                   onClick={handleOpenCashSession}
                                   disabled={isOpeningCashSession}
-                                  className="h-9 rounded-xl bg-amber-600 px-4 text-xs font-semibold text-white transition hover:bg-amber-700 disabled:opacity-60"
+                                  className="h-10 w-full shrink-0 rounded-xl bg-amber-600 px-4 text-xs font-semibold text-white transition hover:bg-amber-700 disabled:opacity-60 sm:h-9 sm:w-auto"
                                 >
-                                  {isOpeningCashSession
-                                    ? "Membuka..."
-                                    : "Buka Sesi"}
+                                  {isOpeningCashSession ? "Membuka..." : "Buka Sesi"}
                                 </button>
                               </div>
                             </div>
