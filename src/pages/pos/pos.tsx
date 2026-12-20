@@ -1131,20 +1131,20 @@ export default function Pos() {
       {/* Modal Pembayaran */}
       {showPay && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-gray-900/50 backdrop-blur-sm sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 p-4 backdrop-blur-sm"
           onClick={closePay}
         >
           <div
-            className="max-h-[95vh] w-full max-w-3xl overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:max-h-[92vh] sm:rounded-3xl"
+            className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {checkoutResult ? (
               /* ===== Tampilan sukses ===== */
-              <div className="flex flex-col items-center px-4 py-8 text-center sm:px-6 sm:py-10">
+              <div className="flex flex-col items-center px-6 py-10 text-center">
                 <div className="flex h-20 w-20 items-center justify-center rounded-full bg-green-50 text-green-500">
                   <CheckCircle2 className="h-10 w-10" strokeWidth={1.5} />
                 </div>
-                <h3 className="mt-4 text-lg font-semibold text-gray-800 sm:text-xl">
+                <h3 className="mt-4 text-xl font-semibold text-gray-800">
                   {checkoutResult.debt
                     ? "Transaksi & Hutang Tercatat"
                     : "Pembayaran Berhasil"}
@@ -1300,32 +1300,32 @@ export default function Pos() {
             ) : (
               <>
                 {/* Header */}
-                <div className="flex items-start justify-between gap-3 px-4 pb-3 pt-5 sm:px-6 sm:pb-4 sm:pt-6">
-                  <div className="min-w-0">
-                    <h3 className="text-lg font-semibold text-gray-800 sm:text-xl">Pembayaran</h3>
+                <div className="flex items-start justify-between px-6 pb-4 pt-6">
+                  <div>
+                    <h3 className="text-xl font-semibold text-gray-800">Pembayaran</h3>
                     <p className="mt-0.5 text-sm text-gray-500">
                       <span className="font-medium text-blue-600">#{selectedCartId}</span>  ·  {itemCount}{" "}
                       item
                       <span className="hidden lg:inline">  ·  {orderType}</span>
                     </p>
-                    <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-gray-400">
-                      <MapPin className="h-3 w-3 shrink-0" />
-                      <span className="truncate">{storeLabel}</span>
+                    <p className="mt-0.5 flex items-center gap-1 text-xs text-gray-400">
+                      <MapPin className="h-3 w-3" />
+                      {storeLabel}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={closePay}
                     disabled={isSubmitting}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 disabled:opacity-50"
+                    className="flex h-9 w-9 items-center justify-center rounded-xl text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 disabled:opacity-50"
                   >
                     <X className="h-5 w-5" />
                   </button>
                 </div>
 
-                <div className="grid gap-4 px-4 pb-2 sm:px-6 md:grid-cols-2 md:gap-8">
+                <div className="grid gap-5 px-6 pb-2 md:grid-cols-2 md:gap-8">
                   {/* Kolom kiri */}
-                  <div className="space-y-4 sm:space-y-5">
+                  <div className="space-y-5">
                     <div>
                       <label htmlFor="customer" className="mb-1 block text-sm font-medium text-gray-700">
                         Nama Customer
@@ -1347,7 +1347,7 @@ export default function Pos() {
                             setUseAllPoints(false);
                           }}
                           disabled={isSubmitting || isCustomersLoading}
-                          className="w-full appearance-none rounded-xl border border-gray-300 bg-white py-3 pl-10 pr-10 text-base text-gray-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-gray-50 disabled:text-gray-400 sm:text-sm"
+                          className="w-full appearance-none rounded-xl border border-gray-300 bg-white py-3 pl-10 pr-10 text-sm text-gray-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-gray-50 disabled:text-gray-400"
                         >
                           <option value="">
                             {isCustomersLoading ? "Memuat customer..." : "Umum / Tanpa nama"}
@@ -1382,7 +1382,7 @@ export default function Pos() {
 
                       {selectedCustomer?.is_member && (
                         <p className="mt-1.5 flex items-center gap-1.5 text-xs text-amber-600">
-                          <Crown className="h-3.5 w-3.5 shrink-0" />
+                          <Crown className="h-3.5 w-3.5" />
                           {memberTier
                             ? `${tierLabel(memberTier)}  ·  diskon ${formatRupiah(memberDiscountValue)}`
                             : "Member aktif, tetapi belum ada tier yang cocok."}
@@ -1437,7 +1437,7 @@ export default function Pos() {
                                 }}
                                 disabled={isSubmitting}
                                 placeholder={`Maks ${formatPoints(Math.min(requestablePoints, affordablePoints))}`}
-                                className="min-w-0 w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-base text-gray-800 placeholder-gray-400 focus:border-amber-500 focus:outline-none sm:text-sm"
+                                className="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm text-gray-800 placeholder-gray-400 focus:border-amber-500 focus:outline-none"
                               />
                               <button
                                 type="button"
@@ -1480,7 +1480,7 @@ export default function Pos() {
                               setDiscountId(e.target.value ? Number(e.target.value) : null)
                             }
                             disabled={isSubmitting}
-                            className="w-full appearance-none rounded-xl border border-gray-300 bg-white py-3 pl-10 pr-10 text-base text-gray-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-gray-50 disabled:text-gray-400 sm:text-sm"
+                            className="w-full appearance-none rounded-xl border border-gray-300 bg-white py-3 pl-10 pr-10 text-sm text-gray-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-gray-50 disabled:text-gray-400"
                           >
                             <option value="">Tanpa diskon</option>
                             {availableDiscounts.map((rule) => (
@@ -1495,11 +1495,11 @@ export default function Pos() {
                       </div>
                     )}
 
-                    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 to-blue-500 p-4 text-white shadow-lg shadow-blue-200 sm:p-5">
+                    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 to-blue-500 p-5 text-white shadow-lg shadow-blue-200">
                       <div className="absolute -right-6 -top-8 h-24 w-24 rounded-full bg-white/10" />
                       <div className="absolute -bottom-10 right-10 h-20 w-20 rounded-full bg-white/10" />
                       <p className="relative text-sm text-blue-100">Total Tagihan</p>
-                      <p className="relative mt-1 text-2xl font-bold sm:text-3xl">{formatRupiah(total)}</p>
+                      <p className="relative mt-1 text-3xl font-bold">{formatRupiah(total)}</p>
 
                       {(serviceAmount > 0 ||
                         taxAmount > 0 ||
@@ -1524,36 +1524,37 @@ export default function Pos() {
                             </div>
                           )}
                           {discountValue > 0 && (
-                            <div className="flex justify-between gap-2">
+                            <div className="flex justify-between">
                               <span className="truncate">
                                 Diskon{appliedDiscount ? `  ·  ${appliedDiscount.name}` : ""}
                               </span>
-                              <span className="shrink-0">-{formatRupiah(discountValue)}</span>
+                              <span>-{formatRupiah(discountValue)}</span>
                             </div>
                           )}
                           {memberDiscountValue > 0 && (
-                            <div className="flex justify-between gap-2">
+                            <div className="flex justify-between">
                               <span className="truncate">
                                 Member{memberTier ? `  ·  ${memberTier.name}` : ""}
                               </span>
-                              <span className="shrink-0">-{formatRupiah(memberDiscountValue)}</span>
+                              <span>-{formatRupiah(memberDiscountValue)}</span>
                             </div>
                           )}
                           {redeemDiscountValue > 0 && (
-                            <div className="flex justify-between gap-2">
+                            <div className="flex justify-between">
                               <span className="truncate">
                                 Tukar {formatPoints(appliedPoints)} poin
                               </span>
-                              <span className="shrink-0">-{formatRupiah(redeemDiscountValue)}</span>
+                              <span>-{formatRupiah(redeemDiscountValue)}</span>
                             </div>
                           )}
                         </div>
                       )}
                     </div>
+
                   </div>
 
                   {/* Kolom kanan */}
-                  <div className="space-y-4 sm:space-y-5">
+                  <div className="space-y-5">
                     <div>
                       <label htmlFor="paid" className="mb-1 block text-sm font-medium text-gray-700">
                         {isDebtMode ? "DP / Uang Muka (opsional)" : "Jumlah Dibayar"}
@@ -1571,7 +1572,7 @@ export default function Pos() {
                           value={paidNumber ? paidNumber.toLocaleString("id-ID") : ""}
                           onChange={(e) => setPaid(e.target.value.replace(/\D/g, ""))}
                           placeholder="0"
-                          className="min-w-0 w-full rounded-r-xl border border-gray-300 px-4 py-3 text-lg font-semibold text-gray-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-gray-50 disabled:text-gray-500"
+                          className="w-full rounded-r-xl border border-gray-300 px-4 py-3 text-lg font-semibold text-gray-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-gray-50 disabled:text-gray-500"
                         />
                       </div>
 
@@ -1600,7 +1601,7 @@ export default function Pos() {
                     </div>
 
                     {isDebtMode ? (
-                      <div className="flex items-center justify-between gap-3 rounded-2xl bg-amber-50 px-4 py-3.5">
+                      <div className="flex items-center justify-between rounded-2xl bg-amber-50 px-4 py-3.5">
                         <span className="text-sm font-medium text-amber-700">
                           Sisa menjadi hutang
                         </span>
@@ -1609,7 +1610,7 @@ export default function Pos() {
                         </span>
                       </div>
                     ) : (
-                      <div className="flex items-center justify-between gap-3 rounded-2xl bg-blue-50 px-4 py-3.5">
+                      <div className="flex items-center justify-between rounded-2xl bg-blue-50 px-4 py-3.5">
                         <span className="text-sm font-medium text-gray-600">Kembalian</span>
                         <span className="text-lg font-bold text-blue-600">{formatRupiah(change)}</span>
                       </div>
@@ -1618,11 +1619,11 @@ export default function Pos() {
                     {/* Metode pembayaran di kanan, di bawah kembalian. */}
                     <div>
                       <p className="mb-2 text-sm font-medium text-gray-700">Metode Pembayaran</p>
-                      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                      <div className="grid grid-cols-4 gap-2">
                         {isPayMethodsLoading && payMethods.length === 0 ? (
-                          <p className="col-span-full text-xs text-gray-400">Memuat metode pembayaran...</p>
+                          <p className="col-span-4 text-xs text-gray-400">Memuat metode pembayaran...</p>
                         ) : payMethods.length === 0 ? (
-                          <p className="col-span-full text-xs text-gray-400">
+                          <p className="col-span-4 text-xs text-gray-400">
                             Belum ada metode pembayaran aktif. Hubungi admin.
                           </p>
                         ) : (
@@ -1688,7 +1689,7 @@ export default function Pos() {
                                   value={debtDueDate}
                                   onChange={(e) => setDebtDueDate(e.target.value)}
                                   disabled={isSubmitting}
-                                  className="w-full rounded-xl border border-amber-300 bg-white py-2 pl-9 pr-3 text-base text-gray-800 focus:border-amber-500 focus:outline-none disabled:opacity-60 sm:text-sm"
+                                  className="w-full rounded-xl border border-amber-300 bg-white py-2 pl-9 pr-3 text-sm text-gray-800 focus:border-amber-500 focus:outline-none disabled:opacity-60"
                                 />
                               </div>
                             </div>
@@ -1701,7 +1702,7 @@ export default function Pos() {
                                 onChange={(e) => setDebtNote(e.target.value)}
                                 disabled={isSubmitting}
                                 placeholder="Mis. kasbon pelanggan"
-                                className="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-base text-gray-800 placeholder-gray-400 focus:border-amber-500 focus:outline-none disabled:opacity-60 sm:text-sm"
+                                className="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm text-gray-800 placeholder-gray-400 focus:border-amber-500 focus:outline-none disabled:opacity-60"
                               />
                             </div>
                           </div>
@@ -1722,7 +1723,7 @@ export default function Pos() {
                               <img
                                 src={`data:image/png;base64,${qrisQrData.data.image_base64}`}
                                 alt={`QRIS ${formatRupiah(Number(qrisQrData.data.amount))}`}
-                                className="mx-auto h-44 w-44 sm:h-48 sm:w-48"
+                                className="mx-auto h-48 w-48"
                               />
                               <p className="mt-2 text-sm font-semibold text-gray-800">
                                 {formatRupiah(Number(qrisQrData.data.amount))}
@@ -1748,7 +1749,7 @@ export default function Pos() {
                         <div className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
                           <div className="flex items-start gap-2">
                             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-                            <div className="min-w-0 flex-1">
+                            <div className="flex-1">
                               <p className="text-sm font-semibold text-amber-800">
                                 Sesi kas belum dibuka
                               </p>
@@ -1773,13 +1774,13 @@ export default function Pos() {
                                     setCashOpeningAmount(e.target.value)
                                   }
                                   placeholder="Saldo awal kas"
-                                  className="h-9 min-w-0 flex-1 rounded-xl border border-amber-300 bg-white px-3 text-base text-gray-800 focus:border-amber-500 focus:outline-none sm:text-sm"
+                                  className="h-9 flex-1 rounded-xl border border-amber-300 bg-white px-3 text-sm text-gray-800 focus:border-amber-500 focus:outline-none"
                                 />
                                 <button
                                   type="button"
                                   onClick={handleOpenCashSession}
                                   disabled={isOpeningCashSession}
-                                  className="h-9 shrink-0 rounded-xl bg-amber-600 px-4 text-xs font-semibold text-white transition hover:bg-amber-700 disabled:opacity-60"
+                                  className="h-9 rounded-xl bg-amber-600 px-4 text-xs font-semibold text-white transition hover:bg-amber-700 disabled:opacity-60"
                                 >
                                   {isOpeningCashSession
                                     ? "Membuka..."
@@ -1794,8 +1795,8 @@ export default function Pos() {
                   </div>
                 </div>
 
-                {/* Footer (sticky supaya tombol Bayar selalu terlihat) */}
-                <div className="sticky bottom-0 mt-2 border-t border-gray-100 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6">
+                {/* Footer */}
+                <div className="p-6">
                   {(checkoutError ||
                     !canCheckout ||
                     needsCashSession ||
