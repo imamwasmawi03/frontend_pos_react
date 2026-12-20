@@ -1842,7 +1842,7 @@ export default function Pos() {
                         ? "Memproses..."
                         : isDebtMode
                           ? "Konfirmasi Hutang"
-                          : "Konfirmasi Pembayaran"}
+                          : "Bayar"}
                     </button>
                   </div>
                 </div>
