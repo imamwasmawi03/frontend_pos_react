@@ -5,7 +5,7 @@ import { useSession } from "../../context/SessionContext";
 export default function LogoutButton() {
   const [logout, { isLoading }] = useLogoutMutation();
   const { clearSession } = useSession();
-
+ 
   async function handleLogout() {
     try {
       await logout().unwrap();
